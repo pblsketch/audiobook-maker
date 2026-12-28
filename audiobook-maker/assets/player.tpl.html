@@ -360,7 +360,7 @@ function meta(){
  $("np-paper").textContent=paper.short;$("np-title").textContent=ch[0];$("np-part").textContent=PART_LABEL[part.kind];$("cv-t").textContent=ch[0];$("cv-n").textContent=`${paper.chapters.length}개 장 중 ${st.c+1}번째`;
  $("dur").textContent=fmt(eng&&curE?D():part.d);
  if(typeof renderCaps==="function")renderCaps();
- if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:(part.kind==="main"?"":PART_LABEL[part.kind]+" · ")+ch[0],artist:paper.short,album:"논문 낭독"})}catch(e){}}
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:(part.kind==="main"?"":PART_LABEL[part.kind]+" · ")+ch[0],artist:paper.short,album:"오디오북"})}catch(e){}}
 }
 function playPart(i,t,autoplay){
  qi=i;const part=queue[qi];

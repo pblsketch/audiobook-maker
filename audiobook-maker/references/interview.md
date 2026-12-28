@@ -8,7 +8,7 @@
 2. **낭독 모델** (기본: Supertonic 3) — `references/models.md`의 표대로 짧게 말한다.
    - Supertonic 3: 31개 언어, 무료 오프라인, 약 380MB, CPU로도 빠름
    - Supertonic 2: 한국어·영어 등 5개 언어, 약 250MB, 가장 빠름
-   - Qwen3-TTS: 한국어가 모국어인 목소리(sohee) 포함 9개, Apache-2.0, GPU가 있을 때만 권함 (CPU면 논문 한 편에 몇 시간)
+   - Qwen3-TTS: 한국어가 모국어인 목소리(sohee) 포함 9개, Apache-2.0, GPU가 있을 때만 권함 (CPU면 논문 한 편 분량에 몇 시간)
    - 다른 낭독 프로그램: 사용자가 이미 쓰는 명령줄 TTS가 있으면 연결 (command)
    라이선스·네트워크·비용은 models.md대로 사실만 말한다.
 3. **목소리 들어 보고 고르기** (기본: Supertonic 3 F1) — 모델마다 목소리가 다르니 꼭 들어 보게 한다.
@@ -34,7 +34,7 @@
    - 폴더: 플레이어 폴더를 zip으로 받아 내 컴퓨터 브라우저에서 열기
    - 클라우드 드라이브: 연결된 드라이브 폴더에 올리기 (커넥터가 있을 때)
 11. **플레이어 옵션** (듣기 페이지·폴더일 때)
-   - 제목 (기본: 논문 낭독 플레이어)
+   - 제목 (기본: 오디오북 플레이어)
    - 순서: 연도순 / 추가한 순서 (기본: 연도순)
    - 배경음: 실제로 녹음한 빗소리, 장작불, 시냇물, 새소리, 카페 웅성임 가운데 고를 것 (기본: 다섯 다 넣고 재생은 꺼진 상태로 시작) / 없음. 모두 Freesound의 CC0(퍼블릭 도메인) 녹음이라 출처만 페이지에 적어 둔다.
    - 장 바뀔 때 알림음 (기본: 켜기), 문장 자막 (기본: 켜기)
@@ -53,7 +53,7 @@
               "figure_captions": false, "references": true, "english_abstract": true, "front_matter": true, "page_headers": true},
   "chapters": {"split": true, "full_file": false},
   "study": {"enabled": true, "pre_questions": 1, "summary_sentences": 3, "quiz": 3, "answer_wait": 5.0},
-  "player": {"title": "논문 낭독 플레이어", "order": "year", "background": ["rain", "fire", "stream", "birds", "cafe"],
+  "player": {"title": "오디오북 플레이어", "order": "year", "background": ["rain", "fire", "stream", "birds", "cafe"],
              "chime": true, "captions": true},
   "delivery": "player-page"
 }

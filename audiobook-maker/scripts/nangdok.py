@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""논문 낭독 스킬 명령 모음.
+"""오디오북 만들기 스킬(옛 이름: 논문 낭독 스킬) 명령 모음.
 
   python3 nangdok.py check                         준비물 확인
   python3 nangdok.py setup-model                   낭독 모델 내려받기 (Supertonic)
@@ -197,7 +197,7 @@ def cmd_samples(a):
 
 
 SAMPLE_TEXT = {
-    'ko': '안녕하세요. 이 목소리로 논문을 읽어 드릴게요. 교사의 전문성은 혼자가 아니라 동료와의 관계 속에서 자랍니다. '
+    'ko': '안녕하세요. 이 목소리로 글을 읽어 드릴게요. 교사의 전문성은 혼자가 아니라 동료와의 관계 속에서 자랍니다. '
           'Relational agency emerges between people, not inside one person.',
     'en': 'Hello. This is how I will read your papers. Relational agency emerges between people, not inside one person.',
 }
@@ -715,7 +715,7 @@ def cmd_build_player(a):
     key = pc['storage_key'] or ('nangdok-' + re.sub(r'\W+', '', pc['title'])[:24] + ':')
     import html as H
     about = player_about(cfg, P)
-    desc = ('논문과 긴 글을 낭독한 음성을 장별로 이어 듣는 오디오 플레이어. 이어 듣기, 배속, 15초 이동, 멈춤 예약(시간이나 장 구간), '
+    desc = ('논문·보고서·책 같은 긴 글을 낭독한 음성을 장별로 이어 듣는 오디오 플레이어. 이어 듣기, 배속, 15초 이동, 멈춤 예약(시간이나 장 구간), '
             '밤 기록과 잠든 곳 찾기' + (', 장마다 사전 질문·핵심 요약·떠올려 보기 퀴즈' if any(len(r) > 3 for p in P for r in p['chapters']) else '')
             + (', 낭독 중인 문장 자막' if pc['captions'] else '') + (', 배경음' if bgs else '') + '.')
     h = open(os.path.join(SKILL, 'assets', 'player.tpl.html'), encoding='utf-8').read()

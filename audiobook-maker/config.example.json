@@ -42,7 +42,7 @@
     "answer_wait": 5.0
   },
   "player": {
-    "title": "논문 낭독 플레이어",
+    "title": "오디오북 플레이어",
     "order": "year",
     "background": [
       "rain",

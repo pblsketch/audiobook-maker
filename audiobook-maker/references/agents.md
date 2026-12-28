@@ -7,7 +7,7 @@
 ## 한눈에
 | 에이전트 | 스킬 올리기 | 코드 실행 | 이 스킬 쓰는 법 |
 |---|---|---|---|
-| Claude (claude.ai, 앱, Duet) | zip 업로드 [공식] | 코드 실행 켜면 됨 [공식] | zip 올리고 "이 논문 낭독해 줘" |
+| Claude (claude.ai, 앱, Duet) | zip 업로드 [공식] | 코드 실행 켜면 됨 [공식] | zip 올리고 "이 글 오디오북으로 만들어 줘" |
 | Claude Code | 폴더 복사 [공식] | 됨 | 폴더를 `~/.claude/skills/`에 |
 | OpenAI dots | ChatGPT Skills 업로드는 Business·Enterprise·Edu 등만 [공식]. dot이 그 스킬을 쓰는지는 문서 없음 | dot마다 자기 클라우드 컴퓨터, 명령(셸) 실행과 네트워크 설정 있음 [공식] | 추정: zip을 대화에 첨부하고 "풀어서 SKILL.md대로 해 줘" |
 | Meta Muse | 사용자가 스킬을 올리는 방법 없음. 스킬은 Meta가 만든 것만 [공식] | 전용 가상 머신(Ubuntu)에서 코드 실행·설치 가능 [보도] | 추정: zip을 올리거나 SKILL.md를 붙여 넣고 실행을 부탁. 인터넷 접속은 Muse의 승인 장치를 거침 |
@@ -15,9 +15,9 @@
 | Pickle | 스킬·플러그인 가져오기 문서 없음 | 클라우드 **브라우저**와 전화로 일하는 에이전트. 파이썬 실행 근거 없음 | 추정: 이 스킬은 못 돌림. 다른 곳에서 만든 MP3·페이지 링크를 받아 쓰는 정도 |
 
 ## Claude (claude.ai, Claude 앱)
-- 사이드바 **Plugins**(또는 claude.ai/plugins) → **Add** → **Upload plugin** → `paper-narration.zip`. 사이드바에 Customize가 보이면 Customize → Skills → + → Create skill → Upload a skill.
+- 사이드바 **Plugins**(또는 claude.ai/plugins) → **Add** → **Upload plugin** → `audiobook-maker.zip`. 사이드바에 Customize가 보이면 Customize → Skills → + → Create skill → Upload a skill.
 - 코드 실행: Settings → Capabilities → "Code execution and file creation"(새 화면에서는 "Create and edit files"). Enterprise는 관리자가 코드 실행과 Skills를 켜야 한다.
-- zip 안 폴더 이름(`paper-narration`)과 SKILL.md의 name이 같아야 올라간다.
+- zip 안 폴더 이름(`audiobook-maker`)과 SKILL.md의 name이 같아야 올라간다.
 - 코드 실행 환경에서 `huggingface.co`, `*.hf.co` 접속이 허용돼야 모델을 받는다.
 - 출처 [공식]: https://support.claude.com/en/articles/12512180-use-skills-in-claude
 
@@ -26,7 +26,7 @@
 - 작업폴더는 세션이 바뀌어도 남는 프로젝트 폴더에 두라고 말해 둔다.
 
 ## Claude Code
-- `~/.claude/skills/paper-narration/`(개인) 또는 프로젝트의 `.claude/skills/paper-narration/`에 폴더째 둔다.
+- `~/.claude/skills/audiobook-maker/`(개인) 또는 프로젝트의 `.claude/skills/audiobook-maker/`에 폴더째 둔다.
 
 ## OpenAI dots
 - dot은 클라우드에 자기 컴퓨터와 브라우저가 있다: "Your dot lives in the cloud and has its own computer and browser." 자기 파일과 소프트웨어도 있다 [공식, https://learn.chatgpt.com/docs/dots/computers-and-apps].

@@ -37,7 +37,7 @@ DEFAULTS = {
     },
     "chapters": {
         "split": True,                # 장별 파일로 나누기
-        "full_file": False             # 논문 하나를 통째로 이은 파일도 만들기
+        "full_file": False             # 글 하나를 통째로 이은 파일도 만들기
     },
     "study": {
         "enabled": True,              # 장마다 사전 질문·핵심 요약·떠올려 보기 퀴즈
@@ -47,7 +47,7 @@ DEFAULTS = {
         "answer_wait": 5.0            # 퀴즈 질문 뒤 정답까지 멈춤(초)
     },
     "player": {
-        "title": "논문 낭독 플레이어",
+        "title": "오디오북 플레이어",
         "order": "year",              # year: 연도순 | added: 추가한 순서
         "background": ["rain", "fire", "stream", "birds", "cafe"],   # 고를 배경음(실제 녹음, CC0). 빈 목록이면 배경음 칸 없음
         "chime": True,                # 장 바뀔 때 알림음
