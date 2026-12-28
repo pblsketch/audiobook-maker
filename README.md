@@ -42,11 +42,38 @@
 **낭독 대본**: 숫자·영문 약어·기호가 든 문장은 목소리에만 소리 나는 한글로 푼 대본을 줍니다("15명" → "열다섯 명", "AI" → "에이아이"). 화면 자막은 원문 표기 그대로예요. 규칙과 검사기는 [ko9ma7/korean-tts-skill](https://github.com/ko9ma7/korean-tts-skill)(MIT)에서 가져왔습니다. [`audiobook-maker/references/reading-script.md`](audiobook-maker/references/reading-script.md)
 
 ## 설치
-- **Claude(claude.ai, Claude 앱)**: `audiobook-maker` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `audiobook-maker`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `audiobook-maker` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
+
+### 어떤 에이전트에서 쓸 수 있나요
+이 스킬은 에이전트가 **직접 명령(셸)을 실행하는 작업 환경**에서 돌아갑니다. 파이썬 3, ffmpeg(PDF라면 pdftotext)가 있고, 처음 한 번 Hugging Face(`huggingface.co`, `*.hf.co`)에서 목소리 모델 약 380MB를 받을 수 있어야 해요. 그런 환경이 있는 에이전트라면 아래 부탁 문구로 설치를 맡길 수 있습니다.
+
+| 에이전트 | 코드 실행 환경 | 이 스킬로 확인한 것 |
+|---|---|---|
+| Claude (claude.ai, Claude 앱, Claude Duet) | 코드 실행을 켜면 있음 [공식] | Claude Duet의 클라우드 작업 환경에서 스크립트를 처음부터 끝까지 시험함. claude.ai에 zip으로 올려 써 보지는 않음 |
+| Claude Code | 있음 | 스크립트는 같은 리눅스 환경에서 시험함. Claude Code의 스킬 폴더에 설치해 써 보지는 않음 |
+| OpenAI dots | dot마다 자기 클라우드 컴퓨터가 있음 [공식] | 직접 돌려 보지 못함 |
+| Meta Muse | Muse마다 자기 클라우드 가상 컴퓨터가 있음 [공식] | 직접 돌려 보지 못함. 개인 스킬을 설치하는 방법은 공식 문서에 없음 |
+| Pickle | 공식 소개는 브라우저 조작, 전화, 앱 연결뿐 | 코드를 돌린다는 근거를 찾지 못해 이 스킬은 돌릴 수 없을 것으로 봄 |
+
+조사 날짜와 출처, 에이전트별 자세한 내용: [`audiobook-maker/references/agents.md`](audiobook-maker/references/agents.md)
+
+### 아무 에이전트에게나: 이렇게 부탁하세요
+코드를 돌릴 수 있는 에이전트에게 아래 문구를 그대로 붙여 넣으세요. 에이전트가 읽을 안내는 저장소의 [`AGENTS.md`](AGENTS.md)에 있습니다.
+
+```
+이 GitHub 저장소의 오디오북 만들기 스킬을 설치해 줘: https://github.com/pblsketch/audiobook-maker
+1. 저장소의 AGENTS.md를 먼저 읽고 그 순서대로 해 줘.
+2. audiobook-maker 폴더를 네가 스킬이나 작업 지침을 두는 곳(세션이 바뀌어도 남는 곳)에 복사하고, 어디에 두었는지 기억해 줘.
+3. 필요한 프로그램과 모델을 확인해서(check 명령) 빠진 것과 내려받을 것을 알려 줘. 설치나 내려받기에 내 승인이 필요하면 무엇을 왜 받는지 말하고 물어봐 줘.
+4. 다 되면 audiobook-maker/SKILL.md대로 설정 인터뷰부터 시작해 줘.
+```
+
+설치가 끝나면 "이 PDF 오디오북으로 만들어 줘"처럼 부탁하면 됩니다. 코드를 돌릴 수 없는 에이전트라면, 코드를 돌릴 수 있는 곳에서 만들어 듣기 페이지 링크나 MP3만 받아 쓰세요.
+
+### 에이전트별로 직접 설치하기
+- **Claude(claude.ai, Claude 앱)**: `audiobook-maker` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `audiobook-maker`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `audiobook-maker` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다. Claude Duet은 Claude 계정에 올린 스킬을 쓴다고 알려져 있어요.
 - **Claude Code**: `audiobook-maker/` 폴더를 `~/.claude/skills/`에 둡니다.
-- **OpenAI dots, Meta Muse**: 사용자가 스킬을 설치하는 공식 방법은 확인하지 못했지만 둘 다 자기 리눅스 환경에서 코드를 돌릴 수 있다고 알려져 있습니다. zip을 주고 "풀어서 SKILL.md대로 해 줘, 먼저 check를 돌려 줘"라고 부탁해 보세요.
-- **Pickle**: 브라우저·전화 에이전트라 이 스킬을 돌린 근거를 찾지 못했습니다.
-- 조사 내용과 출처: [`audiobook-maker/references/agents.md`](audiobook-maker/references/agents.md)
+- **OpenAI dots, Meta Muse**: 위의 부탁 문구를 쓰세요. 두 에이전트 모두 이 스킬을 직접 돌려 보지는 못했습니다. Muse는 사용자들이 작업 공간의 `~/workspace/custom-skills/` 폴더에 스킬을 넣어 쓴다는 글이 GitHub에 여럿 있지만 Meta 공식 문서로는 확인하지 못했어요. 모델이나 패키지를 내려받을 때 에이전트가 승인을 물을 수 있어요.
+- **Pickle**: 이 스킬을 돌릴 수 없을 것으로 봅니다. 다른 곳에서 만든 결과를 건네 쓰세요.
 
 자세한 사용 안내: [`audiobook-maker/README.md`](audiobook-maker/README.md)
 

@@ -12,13 +12,18 @@
 - 듣기 페이지: 읽는 글과 재생 창이 한 화면에, 여러 글을 연도순으로 끊김 없이 이어 듣기(페이지 스크립트가 잠시 멈춰도 다음 장으로 이어지게 만들었고, 휴대폰 화면을 끈 상태로는 아직 시험하지 못했어요), 이어 듣기(Claude 페이지면 기기 사이에도), 멈춤 예약(시간·장 구간), 밤 기록과 잠든 곳 찾기, 배속, 잠금 화면 조작, 실제 녹음 배경음(빗소리·장작불·시냇물·새소리·카페, CC0), 장 알림음, 지금 읽는 문장 자막(누르면 그 문장부터 재생), 전체화면, 재생 창 접기.
 
 ## 설치
-- **Claude(claude.ai, Claude 앱)**: 사이드바 Plugins → Add → Upload plugin → `audiobook-maker.zip`. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
-- **Claude Duet**: Claude 계정에 올린 스킬을 이어받는다고 알려져 있습니다. 같은 zip을 계정에 올리면 됩니다.
+에이전트가 **직접 명령(셸)을 실행하는 작업 환경**이 있어야 합니다(파이썬 3, ffmpeg, PDF라면 pdftotext, 처음 한 번 Hugging Face에서 모델 내려받기).
+- **아무 에이전트에게나**: 코드를 돌릴 수 있는 에이전트에게 이렇게 부탁하세요.
+  ```
+  이 GitHub 저장소의 오디오북 만들기 스킬을 설치해 줘: https://github.com/pblsketch/audiobook-maker
+  저장소의 AGENTS.md를 먼저 읽고 그 순서대로 해 줘. 설치나 내려받기에 내 승인이 필요하면 무엇을 왜 받는지 말하고 물어봐 줘.
+  ```
+  zip만 건넬 때는 "풀어서 audiobook-maker/SKILL.md를 읽고 그대로 해 줘. 먼저 check를 돌려 줘"라고 부탁하세요.
+- **Claude(claude.ai, Claude 앱)**: 사이드바 Plugins → Add → Upload plugin → `audiobook-maker.zip`. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다. Claude Duet은 Claude 계정에 올린 스킬을 쓴다고 알려져 있어요.
 - **Claude Code**: `~/.claude/skills/audiobook-maker/`에 폴더째 둡니다.
-- **OpenAI dots**: dot마다 자기 클라우드 컴퓨터가 있어 코드를 돌릴 수 있습니다. 스킬 업로드는 ChatGPT의 일부 요금제에만 문서화돼 있어, zip을 대화에 첨부하고 "풀어서 SKILL.md대로 해 줘"라고 부탁하는 방법을 권합니다(문서로 확인 못 한 추정).
-- **Meta Muse**: 사용자가 스킬을 설치하는 방법은 없지만(Meta가 만든 스킬만), 전용 Ubuntu 가상 머신에서 코드를 돌린다고 알려져 있습니다. zip이나 SKILL.md를 주고 실행을 부탁해 보세요. 모델 내려받기는 Muse의 승인 단계를 거칠 수 있어요.
-- **Pickle**: 브라우저와 전화로 일하는 에이전트라 이 스킬을 돌린 근거를 찾지 못했습니다. 다른 곳에서 만든 결과를 건네 쓰세요.
-- 자세한 조사 결과와 출처: `references/agents.md`
+- **OpenAI dots, Meta Muse**: 둘 다 자기 클라우드 컴퓨터에서 코드를 돌릴 수 있다고 공식 자료에 나와 있어, 위의 부탁 문구로 맡겨 볼 수 있습니다. 다만 이 스킬을 두 에이전트에서 직접 돌려 보지는 못했어요.
+- **Pickle**: 공식 소개에는 브라우저 조작, 전화, 앱 연결만 있어 이 스킬은 돌릴 수 없을 것으로 봅니다. 다른 곳에서 만든 결과를 건네 쓰세요.
+- 에이전트별 조사 내용과 출처: `references/agents.md`
 
 ## 처음 쓸 때
 "이 글 오디오북으로 만들어 줘", "이 논문 낭독해 줘"라고 하면 에이전트가 먼저 세 번에 나눠 묻습니다.
