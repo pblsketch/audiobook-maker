@@ -22,7 +22,7 @@
 | OpenAI dots | ChatGPT Skills 업로드는 Business·Enterprise·Edu 등만 [공식]. dot이 그 스킬을 쓰는지는 문서 없음 | dot마다 자기 클라우드 컴퓨터, 명령(셸) 실행과 네트워크 설정 있음 [공식] | 추정: zip을 대화에 첨부하고 "풀어서 SKILL.md대로 해 줘" |
 | Meta Muse | 공식 도움말은 "스킬은 Meta가 만든 것" [공식]. 사용자들이 `~/workspace/custom-skills/`에 스킬 폴더를 넣어 쓴다는 글이 여럿 있음 [커뮤니티] | Muse마다 클라우드 가상 컴퓨터 [공식], 그 안에서 코드 실행·설치 가능 [보도] | 추정: 부탁 문구로 맡김. 인터넷 접속은 Muse의 승인 장치를 거침 |
 | Muse Code (Meta 개발자용) | 작업 폴더의 스킬을 읽음 [공식] | 됨 | 폴더를 작업 공간 스킬 폴더에 |
-| Pickle | 스킬·플러그인 가져오기 문서 없음 | 공식 소개는 웹사이트 조작, 전화, 앱 연결뿐 [공식]. 코드 실행 근거 없음 | 추정: 이 스킬은 못 돌림. 다른 곳에서 만든 MP3·페이지 링크를 받아 쓰는 정도 |
+| Pickle | 스킬·플러그인 가져오기 문서 없음 | 공식 소개는 웹사이트 조작, 전화, 앱 연결뿐 [공식]. 코드 실행을 다룬 공식 문서는 찾지 못함 | 부탁 문구로 맡겨 봄. Pickle에서도 된다는 이야기가 있음(직접 확인 못 함). 막히면 다른 곳에서 만든 MP3·페이지 링크를 건넴 |
 
 ## Claude (claude.ai, Claude 앱)
 - 사이드바 **Plugins**(또는 claude.ai/plugins) → **Add** → **Upload plugin** → `audiobook-maker.zip`. 사이드바에 Customize가 보이면 Customize → Skills → + → Create skill → Upload a skill.
@@ -61,7 +61,8 @@
 - App Store 소개(2026-12-28 확인): 웹 일은 "calling the business, navigating websites, filling out forms, and completing checkout", 전화는 "Pickle calls customer service lines, phone-only reservations, and billing departments on your behalf", 연결 앱은 Gmail, Google Calendar, Amazon 등이다. 파일, 컴퓨터, 코드 실행, 스킬에 대한 말은 없다 [공식, https://apps.apple.com/us/app/pickle-raise-your-ai/id6795790129]. pickle.com 첫 화면에도 기능 목록이 없다.
 - 스킬·플러그인·지시문 가져오기, 파이썬 실행을 다룬 문서는 찾지 못했다. Pickle 도움말 페이지는 내용을 읽을 수 없었다.
 - 파일·사진을 주고받는 보관함은 있다고 한다 [커뮤니티].
-- 추정: 이 스킬을 돌릴 수 없다. 다른 곳에서 만든 듣기 페이지 링크나 MP3를 Pickle에게 건네는 정도로 쓴다.
+- Pickle에서도 이 스킬이 된다는 이야기를 스킬 만든 사람이 들었다(2026-12-28). 누가 어떻게 확인했는지와 이 저장소에서의 직접 시험은 아직 없다. 그래서 다른 에이전트와 같이 부탁 문구로 설치를 맡겨 보도록 안내한다.
+- 코드 실행이나 모델 내려받기에서 막히면, 코드를 돌릴 수 있는 다른 곳에서 만든 듣기 페이지 링크나 MP3를 Pickle에게 건네 쓴다.
 
 ## 공통 팁
 - 코드를 못 돌리는 에이전트라면, 낭독은 코드를 돌릴 수 있는 곳(Claude, 내 컴퓨터의 Claude Code 등)에서 하고 결과 페이지·파일만 그 에이전트에서 쓰는 편이 낫다.

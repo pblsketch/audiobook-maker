@@ -22,7 +22,7 @@
 - **Claude(claude.ai, Claude 앱)**: 사이드바 Plugins → Add → Upload plugin → `audiobook-maker.zip`. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다. Claude Duet은 Claude 계정에 올린 스킬을 쓴다고 알려져 있어요.
 - **Claude Code**: `~/.claude/skills/audiobook-maker/`에 폴더째 둡니다.
 - **OpenAI dots, Meta Muse**: 둘 다 자기 클라우드 컴퓨터에서 코드를 돌릴 수 있다고 공식 자료에 나와 있어, 위의 부탁 문구로 맡겨 볼 수 있습니다. 다만 이 스킬을 두 에이전트에서 직접 돌려 보지는 못했어요.
-- **Pickle**: 공식 소개에는 브라우저 조작, 전화, 앱 연결만 있어 이 스킬은 돌릴 수 없을 것으로 봅니다. 다른 곳에서 만든 결과를 건네 쓰세요.
+- **Pickle**: 위의 부탁 문구로 맡겨 볼 수 있습니다. Pickle에서도 된다는 이야기가 있지만 직접 돌려 보지는 못했어요(공식 소개에는 브라우저 조작, 전화, 앱 연결만 나옵니다). 코드 실행이나 모델 내려받기에서 막히면 다른 곳에서 만든 결과를 건네 쓰세요.
 - 에이전트별 조사 내용과 출처: `references/agents.md`
 
 ## 처음 쓸 때

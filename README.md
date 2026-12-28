@@ -52,7 +52,7 @@
 | Claude Code | 있음 | 스크립트는 같은 리눅스 환경에서 시험함. Claude Code의 스킬 폴더에 설치해 써 보지는 않음 |
 | OpenAI dots | dot마다 자기 클라우드 컴퓨터가 있음 [공식] | 직접 돌려 보지 못함 |
 | Meta Muse | Muse마다 자기 클라우드 가상 컴퓨터가 있음 [공식] | 직접 돌려 보지 못함. 개인 스킬을 설치하는 방법은 공식 문서에 없음 |
-| Pickle | 공식 소개는 브라우저 조작, 전화, 앱 연결뿐 | 코드를 돌린다는 근거를 찾지 못해 이 스킬은 돌릴 수 없을 것으로 봄 |
+| Pickle | 공식 소개에는 브라우저 조작, 전화, 앱 연결만 나옴 | Pickle에서도 된다는 이야기가 있음. 직접 돌려 보지는 못함 |
 
 조사 날짜와 출처, 에이전트별 자세한 내용: [`audiobook-maker/references/agents.md`](audiobook-maker/references/agents.md)
 
@@ -73,7 +73,7 @@
 - **Claude(claude.ai, Claude 앱)**: `audiobook-maker` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `audiobook-maker`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `audiobook-maker` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다. Claude Duet은 Claude 계정에 올린 스킬을 쓴다고 알려져 있어요.
 - **Claude Code**: `audiobook-maker/` 폴더를 `~/.claude/skills/`에 둡니다.
 - **OpenAI dots, Meta Muse**: 위의 부탁 문구를 쓰세요. 두 에이전트 모두 이 스킬을 직접 돌려 보지는 못했습니다. Muse는 사용자들이 작업 공간의 `~/workspace/custom-skills/` 폴더에 스킬을 넣어 쓴다는 글이 GitHub에 여럿 있지만 Meta 공식 문서로는 확인하지 못했어요. 모델이나 패키지를 내려받을 때 에이전트가 승인을 물을 수 있어요.
-- **Pickle**: 이 스킬을 돌릴 수 없을 것으로 봅니다. 다른 곳에서 만든 결과를 건네 쓰세요.
+- **Pickle**: 위의 부탁 문구로 설치를 맡겨 보세요. Pickle에서도 된다는 이야기가 있지만, 이 저장소에서 직접 돌려 보지는 못했어요. 코드 실행이나 모델 내려받기에서 막히면, 코드를 돌릴 수 있는 다른 곳에서 만들어 결과만 Pickle에게 건네세요.
 
 자세한 사용 안내: [`audiobook-maker/README.md`](audiobook-maker/README.md)
 
