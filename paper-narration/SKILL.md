@@ -74,7 +74,7 @@ python3 $S/nangdok.py build-player                 # 모든 글 → <작업폴�
 python3 $S/nangdok.py build-player --include a,b  # 일부만 (용량 나누기)
 python3 $S/nangdok.py status
 ```
-- 플레이어: 한 화면 구성(읽는 글 + 아래 재생 창, 단추 넷: 목차·멈춤 예약·속도·더보기), 연도순(또는 추가순) 플레이리스트, 장과 장을 미리 이어 붙인 끊김 없는 재생(화면이 꺼져도 다음 장으로), 이어 듣기, 멈춤 예약(정한 시간만큼·정한 장까지, 끝에 소리가 서서히 작아짐), 밤 기록과 잠든 곳 찾기, 배속, 15초 이동, 잠금 화면 조작, 학습 장치 켜기/끄기, 실제 녹음 배경음 5종, 장 알림음, 문장 자막(누르면 그 문장부터 재생, 퀴즈 정답은 들리기 전까지 흐리게), 전체화면, 재생 창 접기.
+- 플레이어: 한 화면 구성(읽는 글 + 아래 재생 창, 단추 넷: 목차·멈춤 예약·속도·더보기), 연도순(또는 추가순) 플레이리스트, 장과 장을 미리 이어 붙인 끊김 없는 재생(스크립트가 잠시 멈춰도 다음 장으로. 휴대폰 화면을 끈 상태는 시험 못 함), 이어 듣기, 멈춤 예약(정한 시간만큼·정한 장까지, 끝에 소리가 서서히 작아짐), 밤 기록과 잠든 곳 찾기, 배속, 15초 이동, 잠금 화면 조작, 학습 장치 켜기/끄기, 실제 녹음 배경음 5종, 장 알림음, 문장 자막(누르면 그 문장부터 재생, 퀴즈 정답은 들리기 전까지 흐리게), 전체화면, 재생 창 접기.
 - **Claude 페이지(아티팩트)로 올릴 때는 처음 올릴 때 db와 user 기능을 선언한다.** 그러면 같은 계정의 휴대폰과 컴퓨터 사이에서 이어 듣기와 밤 기록이 이어진다. 선언이 없거나 다른 곳이면 그 브라우저에만 기억하고 나머지는 그대로 된다.
 - 전달 방법별 할 일, Claude 페이지 크기 제한(버전 하나 모두 256MiB, 파일 하나 32MiB), 새 글을 같은 페이지에 더하는 법, 파일로 바로 열 때의 차이는 `references/delivery.md`.
 - 전달할 때 뺀 부분(참고문헌, 표 칸 등)과 걸린 시간을 한두 줄로 알린다.
@@ -95,4 +95,5 @@ python3 $S/nangdok.py status
 - `scripts/nangdok.py` 명령 도구 · `nd_text.py` 본문 뽑기·거르기·장 나누기 · `nd_audio.py` 낭독 엔진(Supertonic, Qwen3-TTS, command)·이어 붙이기 · `nd_config.py` 설정 기본값과 검사 · `supertonic_helper.py` Supertone 공식 예제 코드(MIT)
 - `assets/player.tpl.html` 플레이어 틀 · `assets/bg-rain|fire|stream|birds|cafe.mp3` 배경음(Freesound CC0 녹음, 60초 반복용) · `chime.mp3` 알림음(코드로 만든 소리, 22.05kHz 32k)
 - `config.example.json` 설정 예시(모든 키와 기본값)
+- `LICENSE` 이 스킬의 코드와 문서는 MIT. 모델, `supertonic_helper.py`, `references/korean-tts-script/`, 배경음은 각자의 라이선스(`references/copyright.md`)
 - `references/` interview.md, models.md, study-guide.md, reading-script.md(낭독 대본), delivery.md, copyright.md(저작권과 라이선스), agents.md(에이전트별 설치), korean-tts-script/(읽기 규칙과 검사기, MIT)
