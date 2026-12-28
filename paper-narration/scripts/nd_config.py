@@ -14,12 +14,14 @@ DEFAULTS = {
         "steps": 8,                   # 품질 단계. 줄이면 빨라지고 조금 거칠어짐
         "command": None,              # name이 command일 때: "{text_file}" "{out_wav}" "{lang}" "{voice}" 자리표시를 쓴 명령
         "qwen_model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",  # qwen3-tts일 때 (1.7B도 있음)
-        "device": "auto"              # qwen3-tts일 때: auto | cpu | cuda
+        "device": "auto",             # qwen3-tts일 때: auto | cpu | cuda
+        "jobs": 0                     # 동시에 낭독할 프로세스 수. 0 = 자동(Supertonic은 코어 수, 최대 4), 1 = 한 줄로
     },
     "reading": {
         "speed": 1.0,                 # 파일 자체 속도 0.8~2.5 (플레이어에서도 배속 조절 가능하니 보통 1.0)
         "pause": 0.35,                # 문장 사이 쉼(초)
-        "english": "read"             # read: 영어 문장은 영어로 읽기 | skip: 건너뛰기
+        "english": "read",            # read: 영어 문장은 영어로 읽기 | skip: 건너뛰기
+        "script": True                # 낭독 대본: 숫자·영문·기호를 소리 나는 한글로 푼 문장을 목소리에만 준다(한국어 글)
     },
     "filters": {                      # true = 걸러 내고 읽지 않음
         "hanja": True,                # 한자 병기 교사(敎師)
@@ -47,15 +49,15 @@ DEFAULTS = {
     "player": {
         "title": "논문 낭독 플레이어",
         "order": "year",              # year: 연도순 | added: 추가한 순서
-        "background": ["brown", "rain", "ambient"],   # 플레이어에서 고를 배경음. 빈 목록이면 배경음 칸 없음
+        "background": ["rain", "fire", "stream", "birds", "cafe"],   # 고를 배경음(실제 녹음, CC0). 빈 목록이면 배경음 칸 없음
         "chime": True,                # 장 바뀔 때 알림음
         "captions": True,             # 지금 읽는 문장 자막
-        "bitrate": "32k",             # 플레이어용 음성 비트레이트 (용량 줄이기)
         "storage_key": None           # 이어 듣기 저장 이름. 비우면 제목으로 만듦
     },
     "delivery": "player-page"         # player-page | mp3-files | folder | drive
 }
 
+BACKGROUNDS = {"rain": "빗소리", "fire": "장작불", "stream": "시냇물", "birds": "새소리", "cafe": "카페"}
 ENGINES = ("supertonic-3", "supertonic-2", "qwen3-tts", "command")
 VOICES = [f"F{i}" for i in range(1, 6)] + [f"M{i}" for i in range(1, 6)]
 QWEN_VOICES = ["sohee", "vivian", "serena", "uncle_fu", "dylan", "eric", "ryan", "aiden", "ono_anna"]
@@ -97,11 +99,17 @@ def validate(cfg):
         raise SystemExit('reading.speed는 0.8~2.5 사이로 주세요')
     if r['english'] not in ('read', 'skip'):
         raise SystemExit('reading.english는 read 또는 skip이에요')
+    if int(e.get('jobs') or 0) < 0:
+        raise SystemExit('engine.jobs는 0(자동) 이상이에요')
     if cfg['player']['order'] not in ('year', 'added'):
         raise SystemExit('player.order는 year 또는 added예요')
-    bad = [b for b in cfg['player']['background'] if b not in ('brown', 'rain', 'ambient')]
+    old = [b for b in cfg['player']['background'] if b in ('brown', 'ambient')]
+    if old:  # 첫 공개본(코드로 만든 소리)의 이름. 지금은 실제 녹음 5종만 있다
+        print(f'알림: 배경음 {old}는 없어져서 뺐어요. 지금 고를 수 있는 것: {list(BACKGROUNDS)}')
+        cfg['player']['background'] = [b for b in cfg['player']['background'] if b not in old]
+    bad = [b for b in cfg['player']['background'] if b not in BACKGROUNDS]
     if bad:
-        raise SystemExit(f'player.background에 모르는 배경음: {bad}')
+        raise SystemExit(f'player.background에 모르는 배경음: {bad} (고를 수 있는 것: {list(BACKGROUNDS)})')
 
 
 def model_dir(cfg):

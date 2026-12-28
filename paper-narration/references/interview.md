@@ -18,26 +18,27 @@
    - 사용자가 고른 이름을 `engine.name`, `engine.voice`에 넣는다. 영어 문장을 다른 목소리로 읽을지도 물을 수 있다 (기본: 같은 목소리).
 4. **속도** (기본: 1.0배, 0.8~2.5) — 플레이어에서도 0.8~2배로 바꿀 수 있으니 보통 1.0을 권한다.
 5. **영어 문장** (기본: 영어로 읽기) — 영어 문장은 영어로 읽기 / 건너뛰기.
+6. **낭독 대본** (기본: 켜기, 한국어 글일 때) — 숫자·영문 약어·기호를 목소리 모델이 제멋대로 읽지 않도록, 그런 문장만 소리 나는 한글로 푼 대본을 따로 써서 목소리에 준다(예: "15명" → "열다섯 명", "AI" → "에이아이"). 화면 자막은 원문 표기 그대로다. 에이전트가 문장마다 써야 해서 시간이 조금 더 든다. 끄면 원문을 그대로 읽는다. 자세한 것은 `references/reading-script.md`.
 
 ## 2회차: 거를 내용·장 나누기·학습 장치
-6. **읽지 않고 뺄 것** (기본: 모두 뺌, 그림 캡션만 읽음)
+7. **읽지 않고 뺄 것** (기본: 모두 뺌, 그림 캡션만 읽음)
    한자 병기 `교사(敎師)` · 본문 인용 `(김철수, 2019)`, `Archer(1995)` · 각주 번호와 쪽 아래 각주 · 표 칸(표 제목은 읽음) · 참고문헌부터 끝 · 영문 초록 · 앞쪽 학술지 정보(DOI, 이메일, 접수일) · 쪽마다 되풀이되는 머리말과 쪽번호 · 그림 캡션
-7. **장 나누기** (기본: 장별 파일) — 장별 파일 / 한 파일 / 둘 다(장별 + 전체 이은 파일)
-8. **학습 장치** (기본: 켜기) — 장 앞 "미리 생각해 볼 질문", 장 뒤 "이 장의 핵심" 요약과 "떠올려 보기" 퀴즈(질문 → 멈춤 → 정답).
+8. **장 나누기** (기본: 장별 파일) — 장별 파일 / 한 파일 / 둘 다(장별 + 전체 이은 파일)
+9. **학습 장치** (기본: 켜기) — 장 앞 "미리 생각해 볼 질문", 장 뒤 "이 장의 핵심" 요약과 "떠올려 보기" 퀴즈(질문 → 멈춤 → 정답).
    켜면: 사전 질문 수(기본 1), 요약 문장 수(기본 3), 퀴즈 문항 수(기본 3), 정답 전 멈춤(기본 5초).
 
 ## 3회차: 결과 받기·플레이어
-9. **결과 받는 방법** (기본: 듣기 페이지)
+10. **결과 받는 방법** (기본: 듣기 페이지)
    - 듣기 페이지: 링크로 여는 플레이어. Claude에서는 본인만 보는 페이지로 올린다 (크기 제한은 delivery.md)
    - MP3 파일: 장별 MP3를 그대로 받기
    - 폴더: 플레이어 폴더를 zip으로 받아 내 컴퓨터 브라우저에서 열기
    - 클라우드 드라이브: 연결된 드라이브 폴더에 올리기 (커넥터가 있을 때)
-10. **플레이어 옵션** (듣기 페이지·폴더일 때)
+11. **플레이어 옵션** (듣기 페이지·폴더일 때)
    - 제목 (기본: 논문 낭독 플레이어)
    - 순서: 연도순 / 추가한 순서 (기본: 연도순)
-   - 배경음: 브라운 노이즈, 빗소리, 앰비언트 가운데 고를 것 (기본: 셋 다 넣고 재생은 꺼진 상태로 시작) / 없음
+   - 배경음: 실제로 녹음한 빗소리, 장작불, 시냇물, 새소리, 카페 웅성임 가운데 고를 것 (기본: 다섯 다 넣고 재생은 꺼진 상태로 시작) / 없음. 모두 Freesound의 CC0(퍼블릭 도메인) 녹음이라 출처만 페이지에 적어 둔다.
    - 장 바뀔 때 알림음 (기본: 켜기), 문장 자막 (기본: 켜기)
-11. **작업폴더 위치** — 세션이 바뀌어도 남는 곳. 에이전트가 정해 둔 영구 폴더가 있으면 거기, 없으면 사용자에게 묻는다.
+12. **작업폴더 위치** — 세션이 바뀌어도 남는 곳. 에이전트가 정해 둔 영구 폴더가 있으면 거기, 없으면 사용자에게 묻는다.
 
 ## 저장 형식 (`낭독설정.json`)
 빠진 키는 기본값으로 채워진다. 모든 키는 `config.example.json`, 설명은 `scripts/nd_config.py`.
@@ -45,19 +46,19 @@
 ```json
 {
   "language": "ko",
-  "engine": {"name": "supertonic-3", "model_dir": "~/models/supertonic-3", "voice": "F1", "en_voice": null, "steps": 8},
+  "engine": {"name": "supertonic-3", "model_dir": "~/models/supertonic-3", "voice": "F1", "en_voice": null, "steps": 8, "jobs": 0},
   // Qwen3-TTS면: "engine": {"name": "qwen3-tts", "voice": "sohee", "qwen_model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "device": "auto"},
-  "reading": {"speed": 1.0, "pause": 0.35, "english": "read"},
+  "reading": {"speed": 1.0, "pause": 0.35, "english": "read", "script": true},
   "filters": {"hanja": true, "citations": true, "footnote_marks": true, "footnotes": true, "tables": true,
               "figure_captions": false, "references": true, "english_abstract": true, "front_matter": true, "page_headers": true},
   "chapters": {"split": true, "full_file": false},
   "study": {"enabled": true, "pre_questions": 1, "summary_sentences": 3, "quiz": 3, "answer_wait": 5.0},
-  "player": {"title": "논문 낭독 플레이어", "order": "year", "background": ["brown", "rain", "ambient"],
-             "chime": true, "captions": true, "bitrate": "32k"},
+  "player": {"title": "논문 낭독 플레이어", "order": "year", "background": ["rain", "fire", "stream", "birds", "cafe"],
+             "chime": true, "captions": true},
   "delivery": "player-page"
 }
 ```
-`engine.name`을 바꾸면 `engine.model_dir`도 맞춰 바꾼다 (예: `~/models/supertonic-2`). 실제 파일에는 `//` 줄을 넣지 않는다 (JSON은 주석을 받지 않음).
+`engine.name`을 바꾸면 `engine.model_dir`도 맞춰 바꾼다 (예: `~/models/supertonic-2`). `engine.jobs`는 묻지 않는다(0 = 자동: Supertonic이면 CPU 코어 수만큼, 최대 4개 프로세스로 동시에 낭독). 실제 파일에는 `//` 줄을 넣지 않는다 (JSON은 주석을 받지 않음).
 
 ## 확인 문장 예
-"Supertonic 3 여성 F1, 1배속, 참고문헌·표·각주·인용 표시는 빼고, 장별 파일에 학습 장치(질문 1, 요약 3문장, 퀴즈 3문항)를 붙여 연도순 듣기 페이지로 드릴게요. 이대로 할까요?"
+"Supertonic 3 여성 F1, 1배속, 숫자·영문은 낭독 대본으로 풀어 읽고, 참고문헌·표·각주·인용 표시는 빼고, 장별 파일에 학습 장치(질문 1, 요약 3문장, 퀴즈 3문항)를 붙여 연도순 듣기 페이지로 드릴게요. 이대로 할까요?"

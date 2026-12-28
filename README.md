@@ -2,23 +2,61 @@
 
 논문·보고서 PDF를 **장별 낭독 MP3**로 만들고, 장마다 **사전 질문·핵심 요약·떠올려 보기 퀴즈**(학습 장치)와 **문장 자막**이 붙은 **듣기 페이지**로 묶어 주는 에이전트 스킬입니다. 처음 쓸 때 인터뷰로 낭독 모델·목소리·속도·빼고 읽을 내용·학습 장치·배경음·결과 받는 방법을 맞춥니다.
 
+![듣기 페이지 화면: 읽는 글과 재생 창, 학습 장치 퀴즈, 목차, 멈춤 예약, 밤 기록](docs/screenshots/overview.png)
+
+<sub>화면은 이 스킬을 시험하려고 새로 쓴 예시 글 두 편으로 만든 플레이어입니다(실제 논문이 아님). 왼쪽부터 읽는 글과 재생 창, 퀴즈 정답이 소리로 나오기 전까지 가려진 모습, 목차, 멈춤 예약, 밤 기록.</sub>
+
+## 듣기 페이지에서 할 수 있는 것
+- **읽는 글과 재생 창이 한 화면에**: 지금 읽는 문장만 또렷하게 보이고, 문장을 누르면 그 자리부터 들려요. 아래 단추 넷(목차, 멈춤 예약, 속도, 더보기)이 아래에서 올라오는 창을 엽니다. 넓은 화면에서는 목차가 옆 칸에 붙어요.
+- **끊김 없이 이어 듣기**: 장과 장, 글과 글을 미리 이어 붙여 재생하므로 휴대폰 화면을 꺼 둬도 다음 장으로 넘어가요. 50분이 넘는 긴 장도 이어집니다.
+- **이어 듣기**: 마지막으로 들은 곳을 기억해요. Claude 페이지로 올리면 같은 계정의 휴대폰과 컴퓨터 사이에서도 이어집니다.
+- **멈춤 예약**: 들을 시간(15~90분, 직접 입력)이나 들을 장의 구간을 정하면 거기서 소리가 서서히 작아지며 멈춰요.
+- **밤 기록과 잠든 곳 찾기**: 언제 무엇을 들었는지 보고 시각을 눌러 돌아가거나, 기억나는 문장에 "네/아니요"로 몇 번 답해 잠든 자리를 찾아요.
+- **학습 장치**: 장 앞 "미리 생각해 볼 질문", 장 뒤 "이 장의 핵심"과 "떠올려 보기" 퀴즈(질문 → 멈춤 → 정답). 퀴즈마다 원문 근거를 검사해요.
+- **배경음**: 실제로 녹음한 빗소리, 장작불, 시냇물, 새소리, 카페 웅성임(모두 CC0). 배속, 15초 이동, 잠금 화면 조작, 전체화면, 재생 창 접기도 돼요.
+
+<details><summary>화면 더 보기</summary>
+
+| 읽는 글 | 책 고르기 | 더보기 | 지난번 들은 곳 |
+|---|---|---|---|
+| ![](docs/screenshots/reading.png) | ![](docs/screenshots/books.png) | ![](docs/screenshots/more.png) | ![](docs/screenshots/resume.png) |
+
+넓은 화면:
+
+![넓은 화면](docs/screenshots/wide.png)
+</details>
+
 ## 낭독 모델
 | 모델 | 한국어 목소리 | 라이선스 | 이 스킬을 만든 4코어 CPU에서 |
 |---|---|---|---|
-| Supertonic 3 (기본) | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 11~16초 |
-| Supertonic 2 | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 7초 |
+| Supertonic 3 (기본) | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 6초 (4개 프로세스 동시 낭독) |
+| Supertonic 2 | 여성 5, 남성 5 | OpenRAIL-M | 한 프로세스로 낭독 1분에 약 7초 |
 | Qwen3-TTS CustomVoice | sohee(한국어 모국어) 등 9개 | Apache-2.0 | 낭독 1분에 3분 넘게 (GPU 권장) |
 
 처음 쓸 때 모델마다 모든 목소리로 같은 문장을 읽은 맛보기 페이지를 만들어 들어 보고 고릅니다. 조사한 다른 모델과 넣지 않은 이유: [`paper-narration/references/models.md`](paper-narration/references/models.md)
 
+**낭독 대본**: 숫자·영문 약어·기호가 든 문장은 목소리에만 소리 나는 한글로 푼 대본을 줍니다("15명" → "열다섯 명", "AI" → "에이아이"). 화면 자막은 원문 표기 그대로예요. 규칙과 검사기는 [ko9ma7/korean-tts-skill](https://github.com/ko9ma7/korean-tts-skill)(MIT)에서 가져왔습니다. [`paper-narration/references/reading-script.md`](paper-narration/references/reading-script.md)
+
 ## 설치
-- **Claude(claude.ai, Claude 앱)**: `paper-narration` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `paper-narration`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. [Releases](../../releases)에 `paper-narration.zip`이 있으면 그걸 받아 써도 됩니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `paper-narration` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
+- **Claude(claude.ai, Claude 앱)**: `paper-narration` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `paper-narration`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `paper-narration` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
 - **Claude Code**: `paper-narration/` 폴더를 `~/.claude/skills/`에 둡니다.
 - **OpenAI dots, Meta Muse**: 사용자가 스킬을 설치하는 공식 방법은 확인하지 못했지만 둘 다 자기 리눅스 환경에서 코드를 돌릴 수 있다고 알려져 있습니다. zip을 주고 "풀어서 SKILL.md대로 해 줘, 먼저 check를 돌려 줘"라고 부탁해 보세요.
 - **Pickle**: 브라우저·전화 에이전트라 이 스킬을 돌린 근거를 찾지 못했습니다.
 - 조사 내용과 출처: [`paper-narration/references/agents.md`](paper-narration/references/agents.md)
 
 자세한 사용 안내: [`paper-narration/README.md`](paper-narration/README.md)
+
+## 저작권: 꼭 읽어 주세요
+> 법률 자문이 아닙니다. 아래는 2026년 12월 28일에 국가법령정보센터의 저작권법과 공식 자료에서 직접 확인한 내용입니다. 조문 원문과 출처는 [`paper-narration/references/copyright.md`](paper-narration/references/copyright.md)에 있습니다.
+
+- **혼자 듣기는 대체로 괜찮습니다.** 저작권법은 녹음을 "복제"로 정의하고(제2조 제22호), 공표된 저작물을 영리 목적 없이 개인적으로 또는 가정 같은 한정된 범위에서 쓰려고 복제하는 것을 허용합니다(제30조 사적이용을 위한 복제).
+- **링크로 남에게 들려주면 다릅니다.** 공중이 원하는 때 들을 수 있게 하는 것은 "전송(공중송신)"이고(제2조 제7호·제10호, 제18조), 제30조는 복제만 허용합니다. 한국저작권보호원 상담 사례집도 책을 읽어 주는 콘텐츠를 "저작물을 음성 형태로 복제·전송하는 것"으로 보고, "몇 페이지까지는 이용이 가능하다는 등의 일괄적인 기준이 존재하지 않"는다며 저작권자와 미리 협의하라고 권합니다. 듣기 페이지를 공개하거나 동료에게 나누려면 저작권자의 허락이나 다른 근거(CC 라이선스, 보호기간 만료, 수업 목적 이용 등)가 필요합니다.
+- **번역해서 읽은 것**은 2차적저작물이라(제5조, 제22조) 나눌 때 번역 허락도 필요합니다.
+- **수업에 쓸 때**는 제25조(학교교육 목적 등에의 이용)의 범위(원칙적으로 일부분, 공중송신 시 복제방지조치 등)를 확인하세요.
+- **받은 곳의 조건**도 지켜야 합니다. 학술지와 데이터베이스마다 저작권 정책이 다를 수 있어요. 오픈액세스 논문은 CC 라이선스 조건을 확인하세요.
+- **AI 음성임을 밝히세요.** Supertonic 모델 라이선스(OpenRAIL-M)는 기계가 만든 것임을 밝히지 않고 내용을 퍼뜨리는 것과 동의 없이 남을 흉내 내는 것을 금지합니다. 플레이어의 "안내와 출처"에 낭독 모델 이름이 들어가니 공유할 때 지우지 마세요.
+
+에이전트도 이 원칙을 따르도록 SKILL.md에 적어 두었습니다. 듣기 페이지는 본인만 보는 상태로 만들고, 공유는 사용자가 정합니다.
 
 ## 출처와 감사
 이 스킬은 성균관대학교 국어국문학과 노대원 교수님이 만든 **글숨**(학술 논문 특화 무료 음성 리더, 안드로이드 앱과 웹)을 참고해 만들었습니다. 논문을 소리 내어 읽어 주는 방식, 한자 병기·본문 인용·각주를 걸러 읽는 방식, 0.8~2.5배 속도 범위를 글숨에서 착안했습니다. 이 스킬의 코드는 새로 작성했으며 글숨의 코드는 들어 있지 않습니다.
@@ -27,6 +65,10 @@
 - 글숨 저장소: https://github.com/daewonnoh/geulsum
 
 ## 라이선스와 포함하지 않은 것
-- 낭독 모델 가중치는 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 OpenRAIL-M(금지된 쓰임새 목록 있음), Qwen3-TTS는 Apache-2.0입니다.
-- `paper-narration/scripts/supertonic_helper.py`는 Supertone 공식 예제 코드이며 MIT 라이선스입니다 (`paper-narration/scripts/LICENSE-supertonic-code-MIT.txt`).
-- 배경음과 알림음(`paper-narration/assets/*.mp3`)은 코드로 만든 소리입니다.
+- **낭독 모델**은 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 BigScience Open RAIL-M(이용 제한 목록 있음, 상업적 이용 금지 조항은 없음), Qwen3-TTS는 Apache-2.0입니다.
+- `paper-narration/scripts/supertonic_helper.py`: Supertone 공식 예제 코드, MIT (`paper-narration/scripts/LICENSE-supertonic-code-MIT.txt`).
+- `paper-narration/references/korean-tts-script/`: ko9ma7/korean-tts-skill(커밋 8d29fda)의 읽기 규칙과 검사기, MIT. 원래 저작권 표시와 라이선스 전문(`LICENSE`)을 함께 둡니다.
+- **배경음** `paper-narration/assets/bg-*.mp3`: Freesound에 CC0 1.0으로 올라온 실제 녹음을 60초 반복용으로 잘라 이은 것입니다(FSD50K 데이터셋의 라이선스 기록으로 CC0 확인). 빗소리 davenatale [328995](https://freesound.org/s/328995/), 장작불 jmehlferber [370938](https://freesound.org/s/370938/), 시냇물 MarcMatthewsMusic [420557](https://freesound.org/s/420557/), 새소리 Anthousai [398736](https://freesound.org/s/398736/), 카페 SpliceSound [260123](https://freesound.org/s/260123/).
+- 알림음 `chime.mp3`는 코드로 만든 소리입니다.
+- 플레이어 글꼴(Gowun Batang, IBM Plex Sans KR)은 저장소에 넣지 않고 페이지를 열 때 Google Fonts에서 불러옵니다.
+- 화면 캡처(`docs/screenshots/`)는 이 스킬을 시험하려고 새로 쓴 예시 글로 만든 플레이어입니다.

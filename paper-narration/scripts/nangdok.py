@@ -6,6 +6,7 @@
   python3 nangdok.py samples [--voices F1,M1]      목소리 맛보기 MP3
   python3 nangdok.py prepare 글.pdf --id ID --title "..." [--short ..] [--year 2023]
                                                    본문 뽑기·거르기·장 나누기 (낭독 전 확인용)
+  python3 nangdok.py reading --id ID [--check]     낭독 대본(숫자·영문·기호를 소리 나는 한글로) 빈 칸 만들기·검사
   python3 nangdok.py narrate --id ID               장별 낭독 MP3 + 자막
   python3 nangdok.py check-study --id ID           학습 장치 원고(study.json) 검사
   python3 nangdok.py study-audio --id ID           학습 장치 음성 + 자막
@@ -181,7 +182,7 @@ def cmd_samples(a):
         c['engine']['en_voice'] = v
         nd_config.validate(c)
         if eng is None or en == 'command':
-            eng = nd_audio.make_engine(c)
+            eng = nd_audio.make_engine(c, jobs=1)
         else:
             eng = _revoice(eng, c)
         items = [{'text': s['text'], 'lang': s['lang'], 'flag': 0}
@@ -322,6 +323,106 @@ def chapter_items(body, cfg):
     return [{'text': s['text'], 'lang': s['lang'], 'flag': 1 if s['para'] else 0} for s in sents]
 
 
+# ---------------------------------------------------------------- 낭독 대본
+# 화면 자막은 원문 표기 그대로 두고, 목소리에는 숫자·영문·기호를 소리 나는 한글로 푼 문장(대본)을 준다.
+# 규칙과 검사기는 references/korean-tts-script/ (ko9ma7/korean-tts-skill, MIT)에서 왔다.
+NEED = re.compile(r'[0-9A-Za-z%℃℉₩$€¥㎡㎞㎏~+=&@#/ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]')
+TTS_SCRIPT = os.path.join(SKILL, 'references', 'korean-tts-script')
+RULES = os.path.join(TTS_SCRIPT, 'references', 'reading-rules.md')
+
+
+def reading_path(work, pid):
+    return os.path.join(work, 'papers', pid, 'reading.json')
+
+
+def reading_load(work, pid):
+    p = reading_path(work, pid)
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
+def use_script(cfg, a=None):
+    return bool(cfg['reading'].get('script')) and cfg['language'] == 'ko' and not getattr(a, 'no_script', False)
+
+
+def needs_script(it):
+    return isinstance(it, dict) and it['lang'] == 'ko' and bool(NEED.search(it['text']))
+
+
+def apply_script(items, R):
+    """대본이 있는 문장에 say를 붙인다. 대본이 필요한데 비어 있는 문장 목록을 돌려준다."""
+    miss = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        r = (R.get(it['text']) or '').strip()
+        if r:
+            it['say'] = r
+        elif needs_script(it):
+            miss.append(it['text'])
+    return miss
+
+
+def script_stop(miss, pid):
+    print(f'낭독 대본에 빈 칸이 {len(miss)}개 있어요 (예: {miss[0][:50]!r}).\n'
+          f'  python3 nangdok.py reading --id {pid} 로 빈 칸을 만들고, {os.path.relpath(RULES, SKILL)} 규칙대로 채운 뒤\n'
+          f'  python3 nangdok.py reading --id {pid} --check 로 확인하세요. 대본 없이 그대로 읽으려면 --no-script.')
+    return 1
+
+
+def all_items(work, cfg, p, a=None):
+    """이 글에서 낭독할 모든 문장(본문 장, 학습 장치)."""
+    want = {int(x) for x in a.chapters.split(',')} if a is not None and getattr(a, 'chapters', None) else None
+    out = []
+    for ch in p['chapters']:
+        if want is None or ch['n'] in want:
+            out += chapter_items(open(os.path.join(work, ch['txt']), encoding='utf-8').read(), cfg)
+    sp = os.path.join(work, 'papers', p['id'], 'study.json')
+    if cfg['study']['enabled'] and os.path.exists(sp):
+        j = json.load(open(sp, encoding='utf-8'))['chapters']
+        for c in study_chapters(p, a):
+            k = f"{c['n']:02d}"
+            if k in j:
+                for part in study_items(j[k], cfg):
+                    out += part
+    return out
+
+
+def cmd_reading(a):
+    work, cfgp = paths(a)
+    cfg = nd_config.load(cfgp)
+    p = lib_paper(lib_load(work), a.id)
+    R = reading_load(work, p['id'])
+    rp = reading_path(work, p['id'])
+    if not a.check:
+        new = 0
+        for it in all_items(work, cfg, p):
+            if needs_script(it) and it['text'] not in R:
+                R[it['text']] = ''
+                new += 1
+        json.dump(R, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        empty = sum(1 for v in R.values() if not v.strip())
+        print(f'{os.path.relpath(rp, work)}: 새 문장 {new}개, 모두 {len(R)}개, 빈 칸 {empty}개')
+        print(f'빈 칸마다 그 문장을 소리 나는 대로 읽을 한글 문장으로 채우세요. 규칙: {RULES}')
+        print('학습 장치(study.json)를 나중에 쓰면 이 명령을 한 번 더 실행하세요.')
+        return 0
+    sys.path.insert(0, os.path.join(TTS_SCRIPT, 'scripts'))
+    from check import check
+    empty = [k for k, v in R.items() if not v.strip()]
+    for k in empty:
+        print('빈 칸:', k)
+    unseen = [it['text'] for it in all_items(work, cfg, p) if needs_script(it) and it['text'] not in R]
+    for k in unseen:
+        print('대본 목록에 없음:', k)
+    n = 0
+    for k, v in R.items():
+        for _, w, why in check(v):
+            print(f"  '{w}' {why}: {v}")
+            n += 1
+    print(f'문장 {len(R)}개, 빈 칸 {len(empty)}개, 목록에 없는 문장 {len(unseen)}개, 확인할 곳 {n}개')
+    print('확인할 곳은 문맥을 보고 고치세요. 맞게 쓴 것(예: 고유어 수가 맞는 경우)은 그대로 둬도 돼요.')
+    return 1 if empty or unseen else 0
+
+
 def cmd_narrate(a):
     work, cfgp = paths(a)
     cfg = nd_config.load(cfgp)
@@ -332,6 +433,14 @@ def cmd_narrate(a):
     os.makedirs(os.path.join(pdir, 'audio'), exist_ok=True)
     os.makedirs(os.path.join(pdir, 'captions'), exist_ok=True)
     want = {int(x) for x in a.chapters.split(',')} if a.chapters else None
+    R = reading_load(work, p['id']) if use_script(cfg, a) else {}
+    if use_script(cfg, a):
+        miss = []
+        for ch in p['chapters']:
+            if want is None or ch['n'] in want:
+                miss += apply_script(chapter_items(open(os.path.join(work, ch['txt']), encoding='utf-8').read(), cfg), R)
+        if miss:
+            return script_stop(miss, p['id'])
     eng = None
     for ch in p['chapters']:
         if want is not None and ch['n'] not in want:
@@ -342,6 +451,7 @@ def cmd_narrate(a):
             continue
         body = open(os.path.join(work, ch['txt']), encoding='utf-8').read()
         items = chapter_items(body, cfg)
+        apply_script(items, R)
         if not items:
             print(f"  {ch['n']:02d} 읽을 문장 없음, 건너뜀")
             continue
@@ -371,6 +481,8 @@ def cmd_narrate(a):
         p['full'] = os.path.relpath(full, work)
         lib_save(work, lib)
         print('전체 파일:', full)
+    if hasattr(eng, 'close'):
+        eng.close()
     tot = sum(c.get('dur', 0) for c in p['chapters'])
     print(f"[{p['id']}] 낭독 {sum(1 for c in p['chapters'] if c.get('mp3'))}/{len(p['chapters'])}개 장, {fmt(tot)}")
     return 0
@@ -462,10 +574,20 @@ def cmd_study_audio(a):
     pdir = f"papers/{p['id']}"
     os.makedirs(os.path.join(work, pdir, 'study'), exist_ok=True)
     j = json.load(open(os.path.join(work, pdir, 'study.json'), encoding='utf-8'))['chapters']
+    R = reading_load(work, p['id']) if use_script(cfg, a) else {}
+    if use_script(cfg, a):
+        miss = []
+        for c in study_chapters(p, a):
+            for part in study_items(j[f"{c['n']:02d}"], cfg):
+                miss += apply_script(part, R)
+        if miss:
+            return script_stop(miss, p['id'])
     eng = nd_audio.make_engine(cfg)
     for c in study_chapters(p, a):
         k = f"{c['n']:02d}"
         pre, post = study_items(j[k], cfg)
+        apply_script(pre, R)
+        apply_script(post, R)
         for nm, items in (('pre', pre), ('post', post)):
             rel = f'{pdir}/study/{k}_{nm}.mp3'
             if c.get(nm) and os.path.exists(os.path.join(work, rel)) and not a.force:
@@ -475,6 +597,8 @@ def cmd_study_audio(a):
             c[nm] = {'mp3': rel, 'dur': round(nd_audio.duration(os.path.join(work, rel)), 2), 'captions': caps}
             lib_save(work, lib)
             print(f'  {rel}  {fmt(c[nm]["dur"])}', flush=True)
+    if hasattr(eng, 'close'):
+        eng.close()
     print(f"[{p['id']}] 학습 장치 음성 완료")
     return 0
 
@@ -482,9 +606,52 @@ def cmd_study_audio(a):
 # ---------------------------------------------------------------- player
 NOTE_FILTERS = {'references': '참고문헌', 'english_abstract': '영문 초록', 'tables': '표 칸', 'footnotes': '각주',
                 'citations': '본문 인용 표시', 'hanja': '한자 병기'}
-BG = {'brown': ['brown', '브라운 노이즈', 'audio/bg-brown.mp3'], 'rain': ['rain', '빗소리', 'audio/bg-rain.mp3'],
-      'ambient': ['ambient', '앰비언트', 'audio/bg-ambient.mp3']}
+# 배경음: 모두 Freesound의 CC0 1.0 녹음(FSD50K 데이터셋의 라이선스 기록으로 확인). 60초 반복용으로 잘라 이음.
+BG_SOURCE = {
+    'rain': ('davenatale', 'Rain in Discovery Park Seattle WA USA Nov 2015', '328995', '숲, 낙엽 위에 내리는 비'),
+    'fire': ('jmehlferber', 'fire-crackling.wav', '370938', '벽난로 장작이 타는 소리'),
+    'stream': ('MarcMatthewsMusic', 'River_02.wav', '420557', '흐르는 강물'),
+    'birds': ('Anthousai', 'birds 01.wav', '398736', '여러 새가 지저귀는 바깥 소리'),
+    'cafe': ('SpliceSound', 'Indoor adult murmur, large group.wav', '260123', '실내에서 여러 사람이 낮게 이야기하는 웅성임'),
+}
+# 플레이어는 장과 장을 MediaSource로 이어 붙이고 긴 장은 조각내 붙이므로, 모든 음성이 이 형식이어야 한다
+# (MPEG-2 Layer III, 22.05kHz 모노, 32kbps 고정 = 1초 4000바이트). assets/chime.mp3도 같은 형식.
+PLAYER_AUDIO = ['-ac', '1', '-ar', '22050', '-codec:a', 'libmp3lame', '-b:a', '32k']
 LIMIT_TOTAL, LIMIT_FILE = 256 * 2 ** 20, 32 * 2 ** 20
+
+
+def player_about(cfg, P):
+    """플레이어 더보기의 "안내와 출처" 내용."""
+    pc, e = cfg['player'], cfg['engine']
+    n = lambda s: f'<p class="note">{s}</p>'  # noqa: E731
+    voice = (f"{e['name'].replace('supertonic-', 'Supertonic ').replace('qwen3-tts', 'Qwen3-TTS')} {e['voice']} 목소리"
+             if e['name'] != 'command' else '사용자가 고른 낭독 프로그램')
+    skipped = [v for k, v in NOTE_FILTERS.items() if cfg['filters'].get(k)]
+    out = ['<section><h3>사용 안내</h3>',
+           n('마지막으로 들은 곳은 자동으로 기억해요. Claude 페이지(아티팩트)로 열면 같은 계정의 휴대폰과 컴퓨터 사이에서도 이어지고, '
+             '그 밖에서는 이 브라우저에만 기억해요. 듣다 잠들었으면 다음에 열 때 "잠든 곳 찾기"로 기억나는 문장을 답해 가며 찾거나, '
+             '"밤 기록"에서 시각을 눌러 돌아갈 수 있어요.'),
+           n('"멈춤 예약"에서 들을 시간(분)이나 들을 장의 구간을 정하면 거기서 소리가 서서히 작아지며 멈춰요.')]
+    if pc['captions']:
+        out.append(n('읽는 글에서 문장을 누르면 그 부분부터 들려요. 퀴즈 정답은 소리로 나오기 전까지 흐리게 가려 둬요.'))
+    if any(len(r) > 3 for p in P for r in p['chapters']):
+        out.append(n('학습 장치를 켜면 장마다 낭독 앞에 "미리 생각해 볼 질문", 낭독 뒤에 "이 장의 핵심"과 "떠올려 보기" 퀴즈'
+                     f"(질문, {cfg['study']['answer_wait']:g}초 멈춤, 정답)가 나와요."))
+    out.append(n('재생 창 오른쪽 위 화살표를 누르면 재생 창이 한 줄로 접혀요. 장이 끝나면 다음 장으로, 글이 끝나면 목록의 다음 글로 이어져요.'))
+    out.append(n('화면을 끄거나 다른 앱으로 가도 들으려면 이 페이지를 브라우저(Chrome 등)에서 열어 두세요. 잠금 화면과 알림창에서 재생, '
+                 '일시정지, 15초 이동, 장 이동을 할 수 있어요. 폴더째 받아 파일로 바로 열면(주소가 file://로 시작) 장과 장 사이 이어 붙이기와 '
+                 '배경음 끊김 없는 반복이 꺼져서, 화면이 꺼진 동안에는 다음 장으로 넘어가지 못할 수 있어요.'))
+    out.append(n(f"{voice} 낭독이에요." + (f" 읽지 않고 뺀 것: {', '.join(skipped)}." if skipped else '')))
+    out.append('</section>')
+    if pc['background']:
+        a = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener" style="color:var(--acc)">{t}</a>'  # noqa: E731
+        rows = '<br>\n'.join(f'· {nd_config.BACKGROUNDS[b]}: {BG_SOURCE[b][0]}, 「{BG_SOURCE[b][1]}」 ({BG_SOURCE[b][3]}) '
+                             + a(f'https://freesound.org/s/{BG_SOURCE[b][2]}/', f'Freesound {BG_SOURCE[b][2]}')
+                             for b in pc['background'])
+        out.append('<section><h3>배경음 출처</h3><p class="note">모두 Freesound에 CC0 1.0(퍼블릭 도메인 기증)으로 올라온 실제 녹음이에요('
+                   + a('https://creativecommons.org/publicdomain/zero/1.0/deed.ko', 'CC0 안내')
+                   + '). 1분 반복용으로 잘라 이어 붙이고 소리 크기만 맞췄어요.<br>\n' + rows + '</p></section>')
+    return '\n'.join(out)
 
 
 def cmd_build_player(a):
@@ -508,8 +675,8 @@ def cmd_build_player(a):
         dst = os.path.join(au, name)
         src = os.path.join(work, src_rel)
         if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-ac', '1', '-ar', '22050', '-b:a',
-                            pc['bitrate'], dst], check=True)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-map_metadata', '-1', '-id3v2_version', '0']
+                           + PLAYER_AUDIO + [dst], check=True)
         import nd_audio
         return f'audio/{name}', round(nd_audio.duration(dst))
 
@@ -534,7 +701,7 @@ def cmd_build_player(a):
             caps.append(e)
         P.append({'id': p['id'], 'title': p['title'], 'short': p['short'], 'chapters': chs})
         CAPS[p['id']] = caps
-    bgs = [BG[b] for b in pc['background']]
+    bgs = [[b, nd_config.BACKGROUNDS[b], f'audio/bg-{b}.mp3'] for b in pc['background']]
     for b in pc['background']:
         shutil.copy(os.path.join(SKILL, 'assets', f'bg-{b}.mp3'), au)
         keep.add(f'bg-{b}.mp3')
@@ -544,26 +711,21 @@ def cmd_build_player(a):
     for f in os.listdir(au):
         if f not in keep:
             os.remove(os.path.join(au, f))
-    e = cfg['engine']
-    voice = (f"{e['name'].replace('supertonic-', 'Supertonic ')} {e['voice']} 목소리" if e['name'] != 'command'
-             else '사용자가 고른 낭독 프로그램')
-    skipped = [v for k, v in NOTE_FILTERS.items() if cfg['filters'].get(k)]
-    note = ('화면을 끄거나 다른 앱으로 가도 들으려면 이 페이지를 브라우저에서 열어 두세요. 잠금 화면과 알림창에서 재생, 일시정지, '
-            '15초 이동, 장 이동을 할 수 있어요.')
-    if any(len(r) > 3 for p in P for r in p['chapters']):
-        note += ('<br>학습 장치를 켜면 장마다 낭독 앞에 "미리 생각해 볼 질문", 낭독 뒤에 "이 장의 핵심"과 "떠올려 보기" 퀴즈'
-                 f"(질문, {cfg['study']['answer_wait']:g}초 멈춤, 정답)가 나와요.")
-    if pc['captions']:
-        note += '<br>자막은 지금 읽는 문장을 강조하고, 문장을 누르면 그 부분부터 들려요. 퀴즈 정답은 소리로 나오기 전까지 흐리게 가려 둬요.'
-    note += f"<br>{voice} 낭독이에요." + (f" 읽지 않고 뺀 것: {', '.join(skipped)}." if skipped else '')
     key = pc['storage_key'] or ('nangdok-' + re.sub(r'\W+', '', pc['title'])[:24] + ':')
     import html as H
+    about = player_about(cfg, P)
+    desc = ('논문과 긴 글을 낭독한 음성을 장별로 이어 듣는 오디오 플레이어. 이어 듣기, 배속, 15초 이동, 멈춤 예약(시간이나 장 구간), '
+            '밤 기록과 잠든 곳 찾기' + (', 장마다 사전 질문·핵심 요약·떠올려 보기 퀴즈' if any(len(r) > 3 for p in P for r in p['chapters']) else '')
+            + (', 낭독 중인 문장 자막' if pc['captions'] else '') + (', 배경음' if bgs else '') + '.')
     h = open(os.path.join(SKILL, 'assets', 'player.tpl.html'), encoding='utf-8').read()
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')  # noqa: E731
-    h = (h.replace('/*TITLE*/', H.escape(pc['title'])).replace('/*H1*/', H.escape(pc['title']))
-         .replace('/*NOTE*/', note).replace('/*PAPERS*/[]', js(P)).replace('/*NS*/"nangdok:"', js(key))
-         .replace('/*CHIME*/true', js(bool(pc['chime']))).replace('/*CAPSON*/true', js(bool(pc['captions'])))
-         .replace('/*CAPS*/{}', js(CAPS if pc['captions'] else {})).replace('/*BGS*/[]', js(bgs)))
+    for old, val in (('/*TITLE*/', H.escape(pc['title'])), ('/*H1*/', H.escape(pc['title'])),
+                     ('/*DESC*/', H.escape(desc)), ('/*ABOUT*/', about), ('/*PAPERS*/[]', js(P)),
+                     ('/*NS*/"nangdok:"', js(key)), ('/*CHIME*/true', js(bool(pc['chime']))),
+                     ('/*CAPSON*/true', js(bool(pc['captions']))), ('/*CAPS*/{}', js(CAPS if pc['captions'] else {})),
+                     ('/*BGS*/[]', js(bgs))):
+        assert h.count(old) == 1, old
+        h = h.replace(old, val)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(h)
     sizes = [(os.path.join(dp, f), os.path.getsize(os.path.join(dp, f))) for dp, _, fs in os.walk(out) for f in fs]
     total = sum(s for _, s in sizes)
@@ -619,13 +781,18 @@ def main():
         s.add_argument('--id', required=True)
         s.add_argument('--force', action='store_true')
         s.add_argument('--chapters', help='장 번호, 예: 1,2,3 (기본: 모두)')
+        if nm != 'check-study':
+            s.add_argument('--no-script', action='store_true', help='낭독 대본 없이 원문 그대로 읽기')
+    s = sub.add_parser('reading')
+    s.add_argument('--id', required=True)
+    s.add_argument('--check', action='store_true')
     s = sub.add_parser('build-player')
     s.add_argument('--include', help='넣을 id들, 쉼표로')
     s.add_argument('--out')
     sub.add_parser('status')
     a = ap.parse_args()
     fn = {'check': cmd_check, 'setup-model': cmd_setup_model, 'samples': cmd_samples, 'prepare': cmd_prepare,
-          'narrate': cmd_narrate, 'check-study': cmd_check_study, 'study-audio': cmd_study_audio,
+          'reading': cmd_reading, 'narrate': cmd_narrate, 'check-study': cmd_check_study, 'study-audio': cmd_study_audio,
           'build-player': cmd_build_player, 'status': cmd_status}[a.cmd]
     sys.exit(fn(a) or 0)
 

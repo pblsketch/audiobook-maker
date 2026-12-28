@@ -123,9 +123,81 @@ class Qwen3:
         return np.asarray(wavs[0], dtype=np.float32), sr
 
 
-def make_engine(cfg):
+def _make_one(cfg):
     n = cfg['engine']['name']
     return Command(cfg) if n == 'command' else Qwen3(cfg) if n == 'qwen3-tts' else Supertonic(cfg)
+
+
+def jobs_for(cfg):
+    """동시에 낭독할 프로세스 수. Supertonic은 프로세스마다 1~2스레드로 나눠 돌리면 한 프로세스보다 빠르다.
+    Qwen3(GPU·큰 모델)와 command(무엇인지 모름)는 설정에서 정하지 않으면 1."""
+    n = int(cfg['engine'].get('jobs') or 0)
+    if n:
+        return n
+    if not cfg['engine']['name'].startswith('supertonic'):
+        return 1
+    c = os.cpu_count() or 1
+    return 1 if c < 3 else min(4, c)
+
+
+def make_engine(cfg, jobs=None):
+    j = jobs or jobs_for(cfg)
+    return ParallelEngine(cfg, j) if j > 1 else _make_one(cfg)
+
+
+_W = None
+
+
+def _w_init(cfg, threads):
+    global _W
+    if cfg['engine']['name'].startswith('supertonic'):
+        import onnxruntime as ort
+        orig = ort.InferenceSession
+
+        def mk(path, sess_options=None, providers=None, **k):
+            so = sess_options or ort.SessionOptions()
+            so.intra_op_num_threads, so.inter_op_num_threads = threads, 1
+            return orig(path, sess_options=so, providers=providers or ['CPUExecutionProvider'], **k)
+        ort.InferenceSession = mk
+    _W = _make_one(cfg)
+
+
+def _w_one(job):
+    path, text, lang = job
+    a, sr = _W.synth(text, lang)
+    _write(path + '.part', a, sr)
+    os.replace(path + '.part', path)
+    return path
+
+
+class ParallelEngine:
+    """문장을 여러 프로세스에 나눠 합성한다. 결과는 한 프로세스로 만든 것과 같은 순서·쉼으로 이어진다."""
+
+    def __init__(self, cfg, jobs):
+        import multiprocessing as mp
+        self.jobs = jobs
+        threads = max(1, (os.cpu_count() or jobs) // jobs)
+        self.pool = mp.get_context('spawn' if sys.platform == 'darwin' else 'fork').Pool(
+            jobs, _w_init, (cfg, threads))
+
+    def many(self, texts, d, progress=None):
+        """texts: [(text, lang)] → {(text, lang): wav 경로}"""
+        out, todo = {}, []
+        for i, t in enumerate(dict.fromkeys(texts)):
+            out[t] = os.path.join(d, f'{i:05d}.wav')
+            todo.append((out[t], t[0], t[1]))
+        for k, _ in enumerate(self.pool.imap_unordered(_w_one, todo, chunksize=1), 1):
+            if progress:
+                progress(k, len(todo), '')
+        return out
+
+    def synth(self, text, lang):
+        with tempfile.TemporaryDirectory() as d:
+            return read_wav(self.many([(text, lang)], d)[(text, lang)])
+
+    def close(self):
+        self.pool.close()
+        self.pool.join()
 
 
 def atempo_chain(speed):
@@ -159,14 +231,17 @@ def _write(path, a, sr):
 
 
 def render(engine, items, out_mp3, speed=1.0, pause=0.35, bitrate='64k', progress=None):
-    """items: [{'text','lang','flag'}] 또는 float(쉼, 초). 반환 (자막 [[시작초, 문장, 표시]], 길이초).
+    """items: [{'text','lang','flag','say'}] 또는 float(쉼, 초). 반환 (자막 [[시작초, 문장, 표시]], 길이초).
+    자막에는 text(원문 표기)를, 목소리에는 say(낭독 대본, 없으면 text)를 쓴다.
     표시 비트: 1 문단 시작, 4 퀴즈 정답(들리기 전까지 흐리게), 8 안내 문구."""
     caps, n = [], 0
     with tempfile.TemporaryDirectory() as d:
         raw = os.path.join(d, 'all.wav')
         w, sr = None, None
         texts = [it for it in items if not isinstance(it, (int, float))]
+        voice = lambda it: (it['say'], 'ko') if it.get('say') else (it['text'], it['lang'])  # noqa: E731
         done = 0
+        pre = engine.many([voice(it) for it in texts], d, progress) if hasattr(engine, 'many') else None
         for it in items:
             if isinstance(it, (int, float)):
                 if sr is None:
@@ -175,7 +250,7 @@ def render(engine, items, out_mp3, speed=1.0, pause=0.35, bitrate='64k', progres
                 w.writeframes(np.zeros(k, '<i2').tobytes())
                 n += k
             else:
-                a, s = engine.synth(it['text'], it['lang'])
+                a, s = read_wav(pre[voice(it)]) if pre is not None else engine.synth(*voice(it))
                 if sr is None:
                     sr = s
                     w = wave.open(raw, 'wb')
@@ -187,7 +262,7 @@ def render(engine, items, out_mp3, speed=1.0, pause=0.35, bitrate='64k', progres
                 w.writeframes((np.clip(a, -1, 1) * 32767).astype('<i2').tobytes())
                 n += len(a)
                 done += 1
-                if progress:
+                if progress and pre is None:
                     progress(done, len(texts), it['text'])
             k = int(round(pause * sr))
             w.writeframes(np.zeros(k, '<i2').tobytes())
