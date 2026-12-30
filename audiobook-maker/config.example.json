@@ -9,6 +9,7 @@
     "steps": 8,
     "command": null,
     "qwen_model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+    "neutts_repo": "neuphonic/neutts-mini-1",
     "device": "auto",
     "jobs": 0
   },

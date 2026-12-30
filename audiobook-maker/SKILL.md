@@ -1,6 +1,6 @@
 ---
 name: audiobook-maker
-description: 논문·보고서·책·직접 쓴 글 같은 긴 글(텍스트가 든 PDF, .txt·.md 텍스트)을 장별 낭독 MP3 오디오북으로 만들고, 장마다 사전 질문·핵심 요약·떠올려 보기 퀴즈(학습 장치)와 문장 자막이 붙은 듣기 페이지(플레이어: 장 사이 끊김 없는 이어 재생, 기기 사이 이어 듣기, 멈춤 예약, 밤 기록과 잠든 곳 찾기)로 묶는다. 숫자·영문은 소리 나는 한글로 푼 낭독 대본으로 읽는다. 처음 쓸 때 인터뷰로 낭독 모델·목소리·속도·거를 내용·학습 장치·배경음·결과 받는 방법을 맞춘다. 낭독 모델은 Supertonic 3·2(CPU로도 빠름)와 Qwen3-TTS(GPU 권장, 한국어 목소리 포함)에서 고르고, 목소리는 맛보기를 들어 보고 고른다. "오디오북 만들어 줘", "논문 읽어 줘", "이 PDF 낭독 파일로", "책을 들으면서 공부하게" 같은 요청에 쓴다. Turns papers, reports, books and other long texts into chapter-by-chapter narrated audiobooks with study prompts and a caption player.
+description: 논문·보고서·책·직접 쓴 글 같은 긴 글(텍스트가 든 PDF, .txt·.md 텍스트)을 장별 낭독 MP3 오디오북으로 만들고, 장마다 사전 질문·핵심 요약·떠올려 보기 퀴즈(학습 장치)와 문장 자막이 붙은 듣기 페이지(플레이어: 장 사이 끊김 없는 이어 재생, 기기 사이 이어 듣기, 멈춤 예약, 밤 기록과 잠든 곳 찾기)로 묶는다. 숫자·영문은 소리 나는 한글로 푼 낭독 대본으로 읽는다. 처음 쓸 때 인터뷰로 낭독 모델·목소리·속도·거를 내용·학습 장치·배경음·결과 받는 방법을 맞춘다. 낭독 모델은 Supertonic 3·2(CPU로도 빠름), NeuTTS Mini 1(작고 빠름, 한국어 목소리 minji·junho, 약관 동의 필요), Qwen3-TTS(GPU 권장, 한국어 목소리 포함)에서 고르고, 목소리는 맛보기를 들어 보고 고른다. "오디오북 만들어 줘", "논문 읽어 줘", "이 PDF 낭독 파일로", "책을 들으면서 공부하게" 같은 요청에 쓴다. Turns papers, reports, books and other long texts into chapter-by-chapter narrated audiobooks with study prompts and a caption player.
 ---
 
 # 오디오북 만들기 스킬
@@ -36,10 +36,10 @@ python3 $S/nangdok.py --work <작업폴더> <명령> ...
 ## 1. 준비물 확인
 ```
 python3 $S/nangdok.py check          # 파이썬 패키지, ffmpeg, pdftotext, 모델, (Qwen3-TTS면) GPU
-python3 $S/nangdok.py setup-model    # 모델 내려받기 (Supertonic 3 약 380MB, 2 약 250MB, Qwen3-TTS 0.6B 약 2.4GB)
+python3 $S/nangdok.py setup-model    # 모델 내려받기 (Supertonic 3 약 380MB, 2 약 250MB, NeuTTS 약 80MB·약관 동의 필요, Qwen3-TTS 0.6B 약 2.4GB)
 python3 $S/nangdok.py samples [--engine qwen3-tts] [--voices sohee,ryan]   # 목소리 맛보기 + 고르는 페이지
 ```
-- 빠진 파이썬 패키지는 check가 알려 주는 대로 설치한다 (Supertonic: `numpy onnxruntime`, Qwen3-TTS: `qwen-tts soundfile`, PyTorch 포함 수 GB). ffmpeg·pdftotext(poppler-utils)가 없으면 사용자에게 설치가 필요하다고 알린다.
+- 빠진 파이썬 패키지는 check가 알려 주는 대로 설치한다 (Supertonic: `numpy onnxruntime`, NeuTTS: `neutts`, Qwen3-TTS: `qwen-tts soundfile`, PyTorch 포함 수 GB). ffmpeg·pdftotext(poppler-utils)가 없으면 사용자에게 설치가 필요하다고 알린다.
 - 모델은 `huggingface.co`와 큰 파일 서버 `*.hf.co`(예: `us.aws.cdn.hf.co`)에서 받는다. Qwen3-TTS 패키지는 PyPI에서 받는다. 막히면(403 등) 막힌 호스트 이름을 그대로 알리고 허용을 부탁한다. 다른 사이트·사본·미러로 돌아가지 않는다.
 
 ## 2. 글 준비 (낭독 전에 꼭 확인)
@@ -67,7 +67,7 @@ python3 $S/nangdok.py narrate --id kim2023-agency            # 모든 장 (이�
 python3 $S/nangdok.py narrate --id kim2023-agency --chapters 1,2
 ```
 - 장마다 `audio/NN.mp3`와 자막 `captions/NN.json`(문장별 시작 시각)을 만든다. 시각은 실제로 이어 붙인 길이로 계산해 정확하다.
-- Supertonic은 문장을 여러 프로세스에 나눠 동시에 합성한다(`engine.jobs`, 0 = 자동, 최대 4).
+- Supertonic과 NeuTTS는 문장을 여러 프로세스에 나눠 동시에 합성한다(`engine.jobs`, 0 = 자동, 최대 4).
 - 속도 참고(이 스킬을 만든 4코어 클라우드 CPU 기준): Supertonic 3은 동시 낭독으로 낭독 1분에 약 6초(한 프로세스면 11~16초), 논문 한 편이나 책 몇 장(1~2시간 분량)에 10~15분. Qwen3-TTS는 CPU에서 낭독 1분에 3분 넘게 걸려 GPU가 없으면 권하지 않는다. 오래 걸리면 백그라운드로 돌리고, 끝나면 알린다.
 - 중간에 끊겨도 다시 실행하면 남은 장부터 이어 한다.
 
@@ -101,7 +101,7 @@ python3 $S/nangdok.py status
 - 성균관대학교 국어국문학과 노대원 교수님의 글숨(https://daewonnoh.github.io/geulsum/ , 글숨 Web https://daewonnoh.github.io/geulsum/web/ , 저장소 https://github.com/daewonnoh/geulsum)을 참고해 만든 스킬이다. 사용자에게 이 스킬을 소개하거나 결과를 공유할 때 이 출처를 함께 밝힌다.
 
 ## 파일
-- `scripts/nangdok.py` 명령 도구 · `nd_text.py` 본문 뽑기·거르기·장 나누기 · `nd_audio.py` 낭독 엔진(Supertonic, Qwen3-TTS, command)·이어 붙이기 · `nd_config.py` 설정 기본값과 검사 · `supertonic_helper.py` Supertone 공식 예제 코드(MIT)
+- `scripts/nangdok.py` 명령 도구 · `nd_text.py` 본문 뽑기·거르기·장 나누기 · `nd_audio.py` 낭독 엔진(Supertonic, NeuTTS, Qwen3-TTS, command)·이어 붙이기 · `nd_config.py` 설정 기본값과 검사 · `supertonic_helper.py` Supertone 공식 예제 코드(MIT)
 - `assets/player.tpl.html` 플레이어 틀 · `assets/bg-rain|fire|stream|birds|cafe.mp3` 배경음(Freesound CC0 녹음, 60초 반복용) · `chime.mp3` 알림음(코드로 만든 소리, 22.05kHz 32k)
 - `config.example.json` 설정 예시(모든 키와 기본값)
 - `LICENSE` 이 스킬의 코드와 문서는 MIT. 모델, `supertonic_helper.py`, `references/korean-tts-script/`, 배경음은 각자의 라이선스(`references/copyright.md`)

@@ -6,7 +6,7 @@
 
 ## 무엇을 해 주나요
 - PDF에서 본문만 뽑아 장별로 나눕니다. 참고문헌, 영문 초록, 표 칸, 각주, 본문 인용 표시, 한자 병기, 쪽 머리말은 빼고 읽습니다(인터뷰에서 바꿀 수 있어요).
-- 낭독 모델을 고릅니다. Supertonic 3·2는 무료 오프라인 모델로 CPU에서도 빠르고, Qwen3-TTS는 한국어가 모국어인 목소리(sohee)가 있지만 GPU가 있어야 쓸 만합니다. 모델마다 모든 목소리로 같은 문장을 읽은 맛보기를 듣고 고릅니다.
+- 낭독 모델을 고릅니다. Supertonic 3·2와 NeuTTS Mini 1(한국어 목소리 minji·junho, 약 80MB, 약관 동의 필요)은 오프라인 모델로 CPU에서도 빠르고, Qwen3-TTS는 한국어가 모국어인 목소리(sohee)가 있지만 GPU가 있어야 쓸 만합니다. 모델마다 모든 목소리로 같은 문장을 읽은 맛보기를 듣고 고릅니다.
 - 장 앞에 "미리 생각해 볼 질문", 장 뒤에 "이 장의 핵심"과 "떠올려 보기" 퀴즈를 붙입니다. 퀴즈마다 원문 근거를 검사합니다.
 - 숫자·영문 약어·기호가 든 문장은 목소리에만 소리 나는 한글로 푼 대본을 줍니다("15명" → "열다섯 명"). 화면 자막은 원문 표기 그대로예요(`references/reading-script.md`).
 - 듣기 페이지: 읽는 글과 재생 창이 한 화면에, 여러 글을 연도순으로 끊김 없이 이어 듣기(페이지 스크립트가 잠시 멈춰도 다음 장으로 이어지게 만들었고, 휴대폰 화면을 끈 상태로는 아직 시험하지 못했어요), 이어 듣기(Claude 페이지면 기기 사이에도), 멈춤 예약(시간·장 구간), 밤 기록과 잠든 곳 찾기, 배속, 잠금 화면 조작, 실제 녹음 배경음(빗소리·장작불·시냇물·새소리·카페, CC0), 장 알림음, 지금 읽는 문장 자막(누르면 그 문장부터 재생), 전체화면, 재생 창 접기.
@@ -33,9 +33,9 @@
 답은 작업폴더의 `낭독설정.json`에 저장되고, 다음부터는 묻지 않습니다. "낭독 설정 바꿔 줘"로 고칠 수 있어요.
 
 ## 필요한 것
-- 파이썬 3, ffmpeg, (PDF일 때) pdftotext, 그리고 Supertonic이면 numpy·onnxruntime, Qwen3-TTS면 qwen-tts(PyTorch 포함)
+- 파이썬 3, ffmpeg, (PDF일 때) pdftotext, 그리고 Supertonic이면 numpy·onnxruntime, NeuTTS면 neutts, Qwen3-TTS면 qwen-tts(PyTorch 포함)
 - 모델 내려받기용 접속 허용: `huggingface.co`, `*.hf.co`(예: `us.aws.cdn.hf.co`)
-- 디스크: 모델 약 380MB(Supertonic 3), 약 250MB(Supertonic 2), 약 2.4GB(Qwen3-TTS 0.6B)와 PyTorch
+- 디스크: 모델 약 380MB(Supertonic 3), 약 250MB(Supertonic 2), 약 80MB(NeuTTS), 약 2.4GB(Qwen3-TTS 0.6B)와 PyTorch
 
 ## 출처와 감사
 이 스킬은 성균관대학교 국어국문학과 노대원 교수님이 만든 **글숨**(학술 논문 특화 무료 음성 리더, 안드로이드 앱과 웹)을 참고해 만들었습니다. 논문을 소리 내어 읽어 주는 방식, 한자 병기·본문 인용·각주를 걸러 읽는 방식, 0.8~2.5배 속도 범위를 글숨에서 착안했습니다. 이 스킬의 코드는 새로 작성했으며 글숨의 코드는 들어 있지 않습니다.
@@ -48,6 +48,6 @@
 - Claude 페이지로 올릴 때 db·user 기능을 선언하면 이어 듣기와 밤 기록이 같은 계정의 기기 사이에서 이어집니다. 폴더째 받아 파일로 바로 열면 장마다 파일을 바꿔 재생해서, 스크립트가 멈춘 동안에는 다음 장으로 넘어가지 못할 수 있어요(`references/delivery.md`).
 - Claude 페이지로 올릴 때: 한 버전에 모두 256MiB, 파일 하나 32MiB까지. 32k 음성 기준으로 한 페이지에 약 15~17시간 분량이 들어갑니다. 넘으면 플레이어를 나눕니다.
 - 이 스킬의 코드와 문서는 MIT 라이선스예요(`LICENSE`). 따로 라이선스가 있는 것은 각자의 조건을 따릅니다.
-- 라이선스: Supertonic 모델은 OpenRAIL-M(금지된 쓰임새 목록 있음), Qwen3-TTS는 Apache-2.0입니다. 비교 조사는 `references/models.md`. 포함된 `supertonic_helper.py`는 Supertone 공식 예제 코드(MIT, `scripts/LICENSE-supertonic-code-MIT.txt`), 읽기 규칙 `references/korean-tts-script/`는 ko9ma7/korean-tts-skill(MIT), 배경음은 Freesound CC0 녹음입니다.
+- 라이선스: Supertonic 모델은 OpenRAIL-M(금지된 쓰임새 목록 있음), NeuTTS는 NeuTTS Open License 1.1(연 매출 100만 달러 미만 상용 무료), Qwen3-TTS는 Apache-2.0입니다. 비교 조사는 `references/models.md`. 포함된 `supertonic_helper.py`는 Supertone 공식 예제 코드(MIT, `scripts/LICENSE-supertonic-code-MIT.txt`), 읽기 규칙 `references/korean-tts-script/`는 ko9ma7/korean-tts-skill(MIT), 배경음은 Freesound CC0 녹음입니다.
 - **저작권**: 혼자 듣는 낭독 파일은 사적이용 복제(저작권법 제30조)로 볼 수 있지만, 링크로 남에게 들려주면 전송(공중송신)이 되어 저작권자의 허락이나 다른 근거가 필요합니다. 번역해서 읽은 것은 2차적저작물이고, 공유할 때는 AI 음성이라는 표시를 남겨야 합니다(모델 라이선스). 조문 원문, 공식 상담 사례, CC 라이선스, 구성 요소 라이선스: `references/copyright.md`. 법률 자문은 아닙니다.
 - PDF 구조가 특이하면 장이 잘못 나뉘거나 군더더기가 남을 수 있어요. 에이전트가 낭독 전에 장 목록과 첫 문장을 보여 주니 그때 확인하면 됩니다.

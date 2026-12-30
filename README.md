@@ -35,6 +35,7 @@
 |---|---|---|---|
 | Supertonic 3 (기본) | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 6초 (4개 프로세스 동시 낭독) |
 | Supertonic 2 | 여성 5, 남성 5 | OpenRAIL-M | 한 프로세스로 낭독 1분에 약 7초 |
+| NeuTTS Mini 1 | minji·junho(한국어) 등 20개 | NeuTTS Open License 1.1 (연 매출 100만 달러 미만 상용 무료) | 낭독 1분에 약 10~15초 |
 | Qwen3-TTS CustomVoice | sohee(한국어 모국어) 등 9개 | Apache-2.0 | 낭독 1분에 3분 넘게 (GPU 권장) |
 
 처음 쓸 때 모델마다 모든 목소리로 같은 문장을 읽은 맛보기 페이지를 만들어 들어 보고 고릅니다. 조사한 다른 모델과 넣지 않은 이유: [`audiobook-maker/references/models.md`](audiobook-maker/references/models.md)
@@ -97,7 +98,7 @@
 
 ## 라이선스와 포함하지 않은 것
 - **이 스킬의 코드와 문서는 MIT 라이선스입니다**(`LICENSE`, zip으로 받는 사람도 볼 수 있게 `audiobook-maker/LICENSE`에도 같은 파일). 저작권 표시와 라이선스 문구만 남기면 누구나 고쳐 쓰고 나눌 수 있어요. 아래처럼 따로 라이선스가 있는 것은 MIT가 아니라 각자의 조건을 따릅니다.
-- **낭독 모델**은 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 BigScience Open RAIL-M(이용 제한 목록 있음, 상업적 이용 금지 조항은 없음), Qwen3-TTS는 Apache-2.0입니다.
+- **낭독 모델**은 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, neuphonic/neutts-mini-1, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 BigScience Open RAIL-M(이용 제한 목록 있음, 상업적 이용 금지 조항은 없음), NeuTTS는 NeuTTS Open License 1.1(연 매출 100만 달러 미만 상용 무료, 모델은 약관 동의가 필요한 gated 저장소), Qwen3-TTS는 Apache-2.0입니다.
 - `audiobook-maker/scripts/supertonic_helper.py`: Supertone 공식 예제 코드, MIT (`audiobook-maker/scripts/LICENSE-supertonic-code-MIT.txt`).
 - `audiobook-maker/references/korean-tts-script/`: ko9ma7/korean-tts-skill(커밋 8d29fda)의 읽기 규칙과 검사기, MIT. 원래 저작권 표시와 라이선스 전문(`LICENSE`)을 함께 둡니다.
 - **배경음** `audiobook-maker/assets/bg-*.mp3`: Freesound에 CC0 1.0으로 올라온 실제 녹음을 60초 반복용으로 잘라 이은 것입니다(FSD50K 데이터셋의 라이선스 기록으로 CC0 확인). 빗소리 davenatale [328995](https://freesound.org/s/328995/), 장작불 jmehlferber [370938](https://freesound.org/s/370938/), 시냇물 MarcMatthewsMusic [420557](https://freesound.org/s/420557/), 새소리 Anthousai [398736](https://freesound.org/s/398736/), 카페 SpliceSound [260123](https://freesound.org/s/260123/).

@@ -123,18 +123,45 @@ class Qwen3:
         return np.asarray(wavs[0], dtype=np.float32), sr
 
 
-def _make_one(cfg):
+class NeuTTS:
+    """NeuTTS Mini 1 (Neuphonic). pip install neutts 필요, GPU 없이 CPU로 돈다.
+    모델은 Hugging Face 약관 동의가 필요한 gated 저장소라, model_dir에 파일이 있으면 그 폴더를 쓰고
+    없으면 neutts 패키지가 저장소에서 받는다(HF 토큰 필요). 라이선스 NeuTTS Open License 1.1:
+    연 매출 100만 달러 미만이면 상용 이용 무료, 이상이면 유료 라이선스 필요."""
+    LANGS = ['ko', 'en', 'fr', 'de', 'es', 'pt', 'it', 'zh', 'ja']
+
+    def __init__(self, cfg, threads=0):
+        try:
+            from neutts import NeuTTSMini
+        except ImportError:
+            raise SystemExit('neutts-mini-1을 쓰려면 먼저: pip install neutts')
+        e = cfg['engine']
+        md = nd_config.model_dir(cfg)
+        src = md if os.path.exists(os.path.join(md, 'neutts-backbone-q8_0.gguf')) \
+            else e.get('neutts_repo') or 'neuphonic/neutts-mini-1'
+        self.m = NeuTTSMini(backbone_repo=src, language='ko', n_threads=threads, telemetry=False)
+        self.voice, self.en_voice = e['voice'].lower(), (e['en_voice'] or e['voice']).lower()
+        self.sr = self.m.sample_rate
+
+    def synth(self, text, lang):
+        lang = lang if lang in self.LANGS else 'en'
+        wav = self.m.infer(text, speaker=self.en_voice if lang == 'en' else self.voice, language=lang)
+        return np.asarray(wav, dtype=np.float32), self.sr
+
+
+def _make_one(cfg, threads=0):
     n = cfg['engine']['name']
-    return Command(cfg) if n == 'command' else Qwen3(cfg) if n == 'qwen3-tts' else Supertonic(cfg)
+    return Command(cfg) if n == 'command' else Qwen3(cfg) if n == 'qwen3-tts' \
+        else NeuTTS(cfg, threads) if n == 'neutts-mini-1' else Supertonic(cfg)
 
 
 def jobs_for(cfg):
-    """동시에 낭독할 프로세스 수. Supertonic은 프로세스마다 1~2스레드로 나눠 돌리면 한 프로세스보다 빠르다.
+    """동시에 낭독할 프로세스 수. Supertonic·NeuTTS는 프로세스마다 1~2스레드로 나눠 돌리면 한 프로세스보다 빠르다.
     Qwen3(GPU·큰 모델)와 command(무엇인지 모름)는 설정에서 정하지 않으면 1."""
     n = int(cfg['engine'].get('jobs') or 0)
     if n:
         return n
-    if not cfg['engine']['name'].startswith('supertonic'):
+    if not (cfg['engine']['name'].startswith('supertonic') or cfg['engine']['name'] == 'neutts-mini-1'):
         return 1
     c = os.cpu_count() or 1
     return 1 if c < 3 else min(4, c)
@@ -159,7 +186,7 @@ def _w_init(cfg, threads):
             so.intra_op_num_threads, so.inter_op_num_threads = threads, 1
             return orig(path, sess_options=so, providers=providers or ['CPUExecutionProvider'], **k)
         ort.InferenceSession = mk
-    _W = _make_one(cfg)
+    _W = _make_one(cfg, threads)
 
 
 def _w_one(job):

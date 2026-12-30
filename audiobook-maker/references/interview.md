@@ -8,6 +8,7 @@
 2. **낭독 모델** (기본: Supertonic 3) — `references/models.md`의 표대로 짧게 말한다.
    - Supertonic 3: 31개 언어, 무료 오프라인, 약 380MB, CPU로도 빠름
    - Supertonic 2: 한국어·영어 등 5개 언어, 약 250MB, 가장 빠름
+   - NeuTTS Mini 1: 9개 언어, 한국어 목소리 minji·junho, 약 80MB, CPU로도 빠름. 받으려면 Hugging Face 약관 동의·토큰 필요, 라이선스는 연 매출 100만 달러 미만 상용 무료
    - Qwen3-TTS: 한국어가 모국어인 목소리(sohee) 포함 9개, Apache-2.0, GPU가 있을 때만 권함 (CPU면 논문 한 편 분량에 몇 시간)
    - 다른 낭독 프로그램: 사용자가 이미 쓰는 명령줄 TTS가 있으면 연결 (command)
    라이선스·네트워크·비용은 models.md대로 사실만 말한다.
@@ -47,6 +48,7 @@
 {
   "language": "ko",
   "engine": {"name": "supertonic-3", "model_dir": "~/models/supertonic-3", "voice": "F1", "en_voice": null, "steps": 8, "jobs": 0},
+  // NeuTTS면: "engine": {"name": "neutts-mini-1", "model_dir": "~/models/neutts-mini-1", "voice": "minji", "jobs": 0},
   // Qwen3-TTS면: "engine": {"name": "qwen3-tts", "voice": "sohee", "qwen_model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "device": "auto"},
   "reading": {"speed": 1.0, "pause": 0.35, "english": "read", "script": true},
   "filters": {"hanja": true, "citations": true, "footnote_marks": true, "footnotes": true, "tables": true,
