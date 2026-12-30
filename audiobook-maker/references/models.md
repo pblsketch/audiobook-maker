@@ -1,6 +1,6 @@
 # 낭독 모델 선택지
 
-인터뷰에서 이 표대로 사실만 말한다. 조사·시험 날짜: 2026-12-19~20. 속도는 이 스킬을 만든 클라우드 CPU(4코어)에서 같은 한국어 문장으로 잰 값이다 (컴퓨터마다 다르다).
+인터뷰에서 이 표대로 사실만 말한다. 조사·시험 날짜: 2026-12-19~20 (NeuTTS Mini 1은 2026-12-30 추가 시험). 속도는 이 스킬을 만든 클라우드 CPU(4코어)에서 같은 한국어 문장으로 잰 값이다 (컴퓨터마다 다르다).
 
 ## 이 스킬에 들어 있는 것 (직접 시험함)
 | 모델 `engine.name` | 언어 | 목소리 | 라이선스 | 필요한 것 | CPU 속도 (낭독 1분 만드는 데) | 받는 크기 |
@@ -8,12 +8,13 @@
 | **Supertonic 3** `supertonic-3` (기본) | 31개 (ko, en, ja 등. 중국어는 없음*) | 여성 F1~F5, 남성 M1~M5 | 모델 OpenRAIL-M, 예제 코드 MIT | numpy, onnxruntime, ffmpeg | 약 11~16초 | 약 380MB |
 | **Supertonic 2** `supertonic-2` | ko, en, es, pt, fr | 여성 F1~F5, 남성 M1~M5 | 모델 OpenRAIL-M, 예제 코드 MIT | 같음 | 약 7초 | 약 250MB |
 | **Qwen3-TTS CustomVoice** `qwen3-tts` | 10개 (ko, en, zh, ja, de, fr, ru, pt, es, it) | 9개: **sohee(한국어 여성)**, vivian·serena(중국어 여성), uncle_fu·dylan·eric(중국어 남성), ryan·aiden(영어 남성), ono_anna(일본어 여성) | Apache-2.0 | `pip install qwen-tts soundfile` (PyTorch 포함, 수 GB), **GPU 권장** | 약 3분 20초 (낭독 길이의 3배 넘게 걸림) | 0.6B 약 2.4GB (1.7B도 있음) |
+| **NeuTTS Mini 1** `neutts-mini-1` | 9개 (ko, en, fr, de, es, pt, it, zh, ja) | 20개: **minji·junho(한국어)**, 그 밖에 언어별 목소리 | NeuTTS Open License 1.1 (연 매출 100만 달러 미만 상용 무료, 이상은 유료 라이선스) | `pip install neutts`, 모델은 Hugging Face 약관 동의·읽기 토큰 필요 | 약 10~15초 (실시간의 4~6배 빠름, 2026-12-30 시험) | 약 80MB (합성용 backbone+decoder, 복제용 encoder 포함 약 130MB) |
 | 다른 명령줄 TTS `command` | 프로그램에 따라 | 프로그램에 따라 | 프로그램에 따라 | — | — | — |
 
 \* Supertonic 3 지원 언어(모델 카드 기준): en, ko, ja, ar, bg, cs, da, de, el, es, et, fi, fr, hi, hr, hu, id, it, lt, lv, nl, pl, pt, ro, ru, sk, sl, sv, tr, uk, vi.
 
 ### 고르는 기준 (사용자에게 이렇게 말한다)
-- **GPU가 없는 환경(대부분의 클라우드 에이전트, 노트북)**: Supertonic 3이나 2. 1시간 30분 분량의 글을 15~25분에 만든다.
+- **GPU가 없는 환경(대부분의 클라우드 에이전트, 노트북)**: Supertonic 3이나 2, 또는 NeuTTS Mini 1. 1시간 30분 분량의 글을 15~25분에 만든다. NeuTTS는 모델이 약 80MB로 가장 작고 한국어 목소리가 따로 있지만, 받으려면 Hugging Face 약관 동의와 토큰이 필요하고 라이선스에 매출 기준선이 있다.
 - **동시 낭독(2026-12-28 추가)**: Supertonic은 문장을 여러 프로세스(각 1~2스레드)에 나눠 합성한다(`engine.jobs`, 0 = 자동, 최대 4). 같은 4코어 CPU에서 Supertonic 3 한국어 36문장(3분 19초 분량)이 한 프로세스 36.1초 → 2개 21.4초 → 4개 18.7초였다(약 1.9배). 낭독 1분에 약 6초다. Qwen3-TTS와 command는 자동으로는 한 프로세스로 돌린다.
 - **GPU가 있는 컴퓨터**: Qwen3-TTS도 고를 만하다. 한국어가 모국어인 목소리(sohee)가 있다. CPU에서는 같은 분량에 5시간 가까이 걸리니 권하지 않는다.
 - 목소리 품질은 사람마다 다르게 느낀다. **반드시 `samples`로 맛보기를 들려주고 고르게 한다** (interview.md).
@@ -22,9 +23,10 @@
 
 ### 라이선스·네트워크
 - OpenRAIL-M(Supertonic)은 넓게 쓸 수 있지만 **금지된 쓰임새 목록**이 있다 (모델 폴더의 `LICENSE`). 처음 설정할 때 한 번 알린다.
-- 내려받는 곳: Supertonic은 `huggingface.co`와 `*.hf.co`. Qwen3-TTS는 PyPI(`pypi.org`, `files.pythonhosted.org`)와 Hugging Face. Hugging Face의 새 내려받기 방식(Xet, `cas-server.xethub.hf.co`)이 막힌 환경이면 `HF_HUB_DISABLE_XET=1`을 주면 일반 방식으로 받는다 (setup-model이 자동으로 줌).
+- NeuTTS Open License 1.1은 연 매출 100만 달러 미만이면 상용 이용까지 무료이고, 이상이면 Neuphonic의 유료 라이선스가 필요하다. 모델 저장소는 gated라 `huggingface.co/neuphonic/neutts-mini-1`에서 약관에 동의하고 읽기 토큰(`HF_TOKEN` 또는 `hf auth login`)을 준비해야 `setup-model`로 받을 수 있다. 이미 받아 둔 폴더가 있으면 `engine.model_dir`에 그 경로를 적어 토큰 없이 쓴다.
+- 내려받는 곳: Supertonic과 NeuTTS는 `huggingface.co`와 `*.hf.co`, NeuTTS 패키지는 PyPI. Qwen3-TTS는 PyPI(`pypi.org`, `files.pythonhosted.org`)와 Hugging Face. Hugging Face의 새 내려받기 방식(Xet, `cas-server.xethub.hf.co`)이 막힌 환경이면 `HF_HUB_DISABLE_XET=1`을 주면 일반 방식으로 받는다 (setup-model이 자동으로 줌).
 - Supertonic 3 모델 카드는 웃음 같은 표현 태그(`<laugh>` 등)를 지원한다고 적고 있다. 그래서 원고의 `<표 1>` 같은 꺾쇠는 낭독 전에 벗겨 `표 1`로 바꾼다 (nd_text.clean).
-- 출처: https://huggingface.co/Supertone/supertonic-3 , https://huggingface.co/Supertone/supertonic-2 , https://github.com/supertone-inc/supertonic , https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+- 출처: https://huggingface.co/Supertone/supertonic-3 , https://huggingface.co/Supertone/supertonic-2 , https://github.com/supertone-inc/supertonic , https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice , https://huggingface.co/neuphonic/neutts-mini-1 , https://github.com/neuphonic/neutts
 
 ## 조사했지만 넣지 않은 것
 | 모델 | 한국어 | 라이선스 | 넣지 않은 이유 | 출처 |

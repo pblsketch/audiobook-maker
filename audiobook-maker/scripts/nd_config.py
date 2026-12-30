@@ -7,13 +7,14 @@ DEFAULTS = {
     "version": 1,
     "language": "ko",                 # 글의 주 언어 (Supertonic 3은 31개 언어, Supertonic 2는 ko·en·es·pt·fr)
     "engine": {
-        "name": "supertonic-3",       # supertonic-3 | supertonic-2 | qwen3-tts | command
+        "name": "supertonic-3",       # supertonic-3 | supertonic-2 | neutts-mini-1 | qwen3-tts | command
         "model_dir": "~/models/supertonic-3",
-        "voice": "F1",                # F1~F5(여성), M1~M5(남성)
+        "voice": "F1",                # Supertonic F1~F5·M1~M5, NeuTTS minji·junho(한국어) 등, Qwen3 sohee 등
         "en_voice": None,             # 영어 문장 목소리. 비우면 voice와 같음
         "steps": 8,                   # 품질 단계. 줄이면 빨라지고 조금 거칠어짐
         "command": None,              # name이 command일 때: "{text_file}" "{out_wav}" "{lang}" "{voice}" 자리표시를 쓴 명령
         "qwen_model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",  # qwen3-tts일 때 (1.7B도 있음)
+        "neutts_repo": "neuphonic/neutts-mini-1",  # neutts-mini-1일 때. model_dir에 파일이 있으면 그 폴더를 먼저 씀
         "device": "auto",             # qwen3-tts일 때: auto | cpu | cuda
         "jobs": 0                     # 동시에 낭독할 프로세스 수. 0 = 자동(Supertonic은 코어 수, 최대 4), 1 = 한 줄로
     },
@@ -58,13 +59,16 @@ DEFAULTS = {
 }
 
 BACKGROUNDS = {"rain": "빗소리", "fire": "장작불", "stream": "시냇물", "birds": "새소리", "cafe": "카페"}
-ENGINES = ("supertonic-3", "supertonic-2", "qwen3-tts", "command")
+ENGINES = ("supertonic-3", "supertonic-2", "neutts-mini-1", "qwen3-tts", "command")
 VOICES = [f"F{i}" for i in range(1, 6)] + [f"M{i}" for i in range(1, 6)]
 QWEN_VOICES = ["sohee", "vivian", "serena", "uncle_fu", "dylan", "eric", "ryan", "aiden", "ono_anna"]
+NEUTTS_VOICES = ["minji", "junho", "arthur", "nora", "jonas", "lena", "javier", "valeria", "camille",
+                 "louis", "elise", "giulia", "luca", "haruka", "ren", "rafael", "sofia", "wei", "lin", "jun"]
 
 
 def voices_for(engine):
-    return QWEN_VOICES if engine == 'qwen3-tts' else VOICES if engine.startswith('supertonic') else []
+    return QWEN_VOICES if engine == 'qwen3-tts' else NEUTTS_VOICES if engine == 'neutts-mini-1' \
+        else VOICES if engine.startswith('supertonic') else []
 
 
 def _merge(base, over):

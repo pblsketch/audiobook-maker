@@ -93,7 +93,7 @@ def cmd_check(a):
     print(f'설정파일: {cfgp} ' + ('(있음)' if os.path.exists(cfgp) else '(없음 → 인터뷰로 만드세요. 지금은 기본값으로 봅니다)'))
     en = cfg['engine']['name']
     mods = ('numpy', 'onnxruntime') if en.startswith('supertonic') else ('numpy', 'torch', 'qwen_tts') \
-        if en == 'qwen3-tts' else ('numpy',)
+        if en == 'qwen3-tts' else ('numpy', 'neutts') if en == 'neutts-mini-1' else ('numpy',)
     for mod in mods:
         has = importlib.util.find_spec(mod) is not None
         need = True
@@ -109,6 +109,11 @@ def cmd_check(a):
         md = nd_config.model_dir(cfg)
         has = os.path.exists(os.path.join(md, 'onnx', 'vocoder.onnx'))
         print(f"  {'✓' if has else '✗'} 모델 {e['name']} ({md})" + ('' if has else '  → setup-model'))
+    elif e['name'] == 'neutts-mini-1':
+        md = nd_config.model_dir(cfg)
+        has = os.path.exists(os.path.join(md, 'neutts-backbone-q8_0.gguf'))
+        print(f"  {'✓' if has else '·'} 모델 neutts-mini-1 ({md})" +
+              ('' if has else '  → setup-model (Hugging Face 약관 동의·토큰 필요)'))
     elif e['name'] == 'qwen3-tts':
         if importlib.util.find_spec('torch'):
             import torch
@@ -124,6 +129,23 @@ def cmd_setup_model(a):
     work, cfgp = paths(a)
     cfg = nd_config.load(cfgp)
     name = cfg['engine']['name']
+    if name == 'neutts-mini-1':
+        # gated 저장소: 먼저 huggingface.co/neuphonic/neutts-mini-1에서 약관에 동의하고
+        # 읽기 토큰을 HF_TOKEN 환경변수나 `hf auth login`으로 준비해야 받는다.
+        os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
+        from huggingface_hub import snapshot_download
+        md = nd_config.model_dir(cfg)
+        t0 = time.time()
+        try:
+            snapshot_download(cfg['engine'].get('neutts_repo') or 'neuphonic/neutts-mini-1', local_dir=md)
+        except Exception as ex:
+            print(f'내려받기 실패: {ex}')
+            print('https://huggingface.co/neuphonic/neutts-mini-1 에서 약관에 동의했는지, '
+                  'HF_TOKEN(읽기 토큰)이 준비됐는지 확인하세요.')
+            return 1
+        print(f'모델 준비됨: {md} ({time.time() - t0:.0f}초)')
+        print('라이선스: NeuTTS Open License 1.1 (연 매출 100만 달러 미만 상용 무료, 이상은 유료 라이선스 필요)')
+        return 0
     if name == 'qwen3-tts':
         os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
         from huggingface_hub import snapshot_download
@@ -165,7 +187,7 @@ def cmd_samples(a):
     import nd_audio
     if a.engine:
         cfg['engine']['name'] = a.engine
-        if a.engine.startswith("supertonic"):
+        if a.engine.startswith("supertonic") or a.engine == 'neutts-mini-1':
             cfg['engine']['model_dir'] = f'~/models/{a.engine}'
     en = cfg['engine']['name']
     out = os.path.join(work, 'samples')
@@ -203,6 +225,7 @@ SAMPLE_TEXT = {
 }
 VOICE_NOTES = {
     'supertonic-3': {'F': '여성', 'M': '남성'}, 'supertonic-2': {'F': '여성', 'M': '남성'},
+    'neutts-mini-1': {'minji': '여성, 한국어 목소리', 'junho': '남성, 한국어 목소리'},
     'qwen3-tts': {'sohee': '여성, 한국어가 모국어인 목소리', 'vivian': '여성, 중국어 목소리', 'serena': '여성, 중국어 목소리',
                   'uncle_fu': '남성, 중국어 목소리', 'dylan': '남성, 중국어(베이징) 목소리', 'eric': '남성, 중국어(쓰촨) 목소리',
                   'ryan': '남성, 영어 목소리', 'aiden': '남성, 영어 목소리', 'ono_anna': '여성, 일본어 목소리'},
@@ -212,6 +235,7 @@ VOICE_NOTES = {
 ENGINE_NOTES = {
     'supertonic-3': 'Supertonic 3 · 31개 언어 · CPU에서도 빠름 · 라이선스 OpenRAIL-M',
     'supertonic-2': 'Supertonic 2 · 한국어 등 5개 언어 · 가장 빠름 · 라이선스 OpenRAIL-M',
+    'neutts-mini-1': 'NeuTTS Mini 1 · 9개 언어 · CPU에서도 빠름 · 라이선스 NeuTTS Open License 1.1 (연 매출 100만 달러 미만 상용 무료)',
     'qwen3-tts': 'Qwen3-TTS (0.6B) · 10개 언어 · GPU 권장 (CPU는 낭독 길이의 3배 넘게 걸림) · 라이선스 Apache-2.0',
 }
 
@@ -225,7 +249,7 @@ def _revoice(eng, c):
         md = nd_config.model_dir(c)
         st = load_voice_style([os.path.join(md, 'voice_styles', f"{e['voice']}.json")])
         eng.styles = {'default': st, 'en': st}
-    elif isinstance(eng, nd_audio.Qwen3):
+    elif isinstance(eng, (nd_audio.Qwen3, nd_audio.NeuTTS)):
         eng.voice = eng.en_voice = e['voice'].lower()
     return eng
 
@@ -238,7 +262,7 @@ def _samples_page(out, text=''):
         en, v = f[:-4].split('--', 1)
         groups.setdefault(en, []).append((v, f))
     body = []
-    order = ['supertonic-3', 'supertonic-2', 'qwen3-tts']
+    order = ['supertonic-3', 'supertonic-2', 'neutts-mini-1', 'qwen3-tts']
     for en, vs in sorted(groups.items(), key=lambda g: order.index(g[0]) if g[0] in order else 9):
         notes = VOICE_NOTES.get(en, {})
         rows = ''.join(
@@ -624,7 +648,7 @@ def player_about(cfg, P):
     """플레이어 더보기의 "안내와 출처" 내용."""
     pc, e = cfg['player'], cfg['engine']
     n = lambda s: f'<p class="note">{s}</p>'  # noqa: E731
-    voice = (f"{e['name'].replace('supertonic-', 'Supertonic ').replace('qwen3-tts', 'Qwen3-TTS')} {e['voice']} 목소리"
+    voice = (f"{e['name'].replace('supertonic-', 'Supertonic ').replace('qwen3-tts', 'Qwen3-TTS').replace('neutts-mini-1', 'NeuTTS Mini 1')} {e['voice']} 목소리"
              if e['name'] != 'command' else '사용자가 고른 낭독 프로그램')
     skipped = [v for k, v in NOTE_FILTERS.items() if cfg['filters'].get(k)]
     out = ['<section><h3>사용 안내</h3>',
@@ -765,7 +789,7 @@ def main():
     sub.add_parser('check')
     sub.add_parser('setup-model')
     s = sub.add_parser('samples')
-    s.add_argument('--engine', help='설정과 다른 모델로 맛보기 (supertonic-3, supertonic-2, qwen3-tts)')
+    s.add_argument('--engine', help='설정과 다른 모델로 맛보기 (supertonic-3, supertonic-2, neutts-mini-1, qwen3-tts)')
     s.add_argument('--voices', help='all 또는 쉼표로 (예: F1,M2). 기본 all')
     s.add_argument('--text')
     s = sub.add_parser('prepare')
